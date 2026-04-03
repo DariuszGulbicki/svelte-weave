@@ -1,0 +1,100 @@
+{
+  "name": "svelte-weave",
+  "version": "0.0.1",
+  "description": "A minimal, highly customizable Svelte component library — zero CSS framework required, zero configuration needed to look good.",
+  "keywords": [
+    "svelte",
+    "svelte4",
+    "sveltekit",
+    "component-library",
+    "ui",
+    "ui-components",
+    "accessible",
+    "a11y",
+    "dark-mode",
+    "theming",
+    "css-variables",
+    "tailwindcss",
+    "svelte-library",
+    "svelte-components"
+  ],
+  "author": {
+    "name": "Dariusz Gulbicki",
+    "email": "kontakt@dariuszgulbicki.pl",
+    "url": "https://github.com/DariuszGulbicki"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DariuszGulbicki/svelte-weave.git"
+  },
+  "homepage": "https://github.com/DariuszGulbicki/svelte-weave#readme",
+  "bugs": {
+    "url": "https://github.com/DariuszGulbicki/svelte-weave/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "svelte": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./tailwind": {
+      "types": "./dist/tailwind-plugin.d.ts",
+      "default": "./dist/tailwind-plugin.js"
+    },
+    "./styles": {
+      "default": "./dist/styles/index.css"
+    }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*"
+  ],
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "package": "svelte-kit sync && svelte-package --output dist && publint",
+    "prepublishOnly": "npm run package",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+  },
+  "dependencies": {
+    "esm-env": "^1.0.0"
+  },
+  "peerDependencies": {
+    "svelte": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-auto": "^3.0.0",
+    "@sveltejs/kit": "^2.0.0",
+    "@sveltejs/package": "^2.0.0",
+    "@sveltejs/vite-plugin-svelte": "^4.0.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "publint": "^0.2.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^3.6.0",
+    "tailwindcss": "^3.4.0",
+    "tslib": "^2.4.1",
+    "typescript": "^5.0.0",
+    "vite": "^5.0.3"
+  }
+}

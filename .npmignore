@@ -1,0 +1,26 @@
+# Source routes — not needed at runtime
+src/routes/
+src/app.html
+src/app.d.ts
+src/app.css
+
+# Build/tooling configuration
+.svelte-kit/
+svelte.config.js
+vite.config.ts
+tsconfig.json
+postcss.config.js
+tailwind.config.js
+
+# Dev/CI files
+node_modules/
+.github/
+CLAUDE.md
+*.test.*
+*.spec.*
+
+# Lockfiles
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb

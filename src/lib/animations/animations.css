@@ -1,0 +1,144 @@
+/**
+ * svelte-weave Animation Framework
+ * ====================================
+ * Included automatically via svelte-weave/styles.
+ *
+ * Two main APIs:
+ *
+ *   use:reveal                  — animate element in when it scrolls into view
+ *   use:reveal={{ preset, delay, once, threshold }}
+ *
+ *   use:clickEffect="pulse"     — animate element on every click
+ *   <Button clickEffect="ripple">
+ *
+ * CSS variables — override globally or scoped to a container:
+ *
+ *   :root { --sw-anim-duration: 600ms; }  ← slower globally
+ *   .hero { --sw-anim-easing: ease-out; --sw-anim-distance: 2rem; }
+ *   .card { --sw-anim-delay: 150ms; }     ← stagger children
+ *
+ * prefers-reduced-motion: reveal() skips all animations automatically.
+ * Custom presets: registerRevealPreset('myAnim', { className: 'my-anim-class' })
+ */
+
+:root {
+	--sw-anim-duration:    400ms;
+	--sw-anim-easing:      cubic-bezier(0.4, 0, 0.2, 1);
+	--sw-anim-delay:       0ms;
+	--sw-anim-distance:    1.5rem;
+	--sw-anim-scale-from:  0.92;
+	--sw-anim-blur-amount: 8px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+ * Reveal keyframes
+ * ══════════════════════════════════════════════════════════════ */
+
+@keyframes sw-fade-in {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+@keyframes sw-slide-up {
+	from { opacity: 0; transform: translateY(var(--sw-anim-distance)); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sw-slide-down {
+	from { opacity: 0; transform: translateY(calc(-1 * var(--sw-anim-distance))); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sw-slide-left {
+	from { opacity: 0; transform: translateX(var(--sw-anim-distance)); }
+	to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes sw-slide-right {
+	from { opacity: 0; transform: translateX(calc(-1 * var(--sw-anim-distance))); }
+	to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes sw-scale-in {
+	from { opacity: 0; transform: scale(var(--sw-anim-scale-from)); }
+	to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sw-blur-in {
+	from { opacity: 0; filter: blur(var(--sw-anim-blur-amount)); }
+	to   { opacity: 1; filter: blur(0); }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+ * Reveal preset classes
+ * Applied by the reveal() action when the element enters the viewport.
+ * ══════════════════════════════════════════════════════════════ */
+
+.sw-anim-fade-in    { animation: sw-fade-in    var(--sw-anim-duration) var(--sw-anim-easing) var(--sw-anim-delay) both; }
+.sw-anim-slide-up   { animation: sw-slide-up   var(--sw-anim-duration) var(--sw-anim-easing) var(--sw-anim-delay) both; }
+.sw-anim-slide-down { animation: sw-slide-down var(--sw-anim-duration) var(--sw-anim-easing) var(--sw-anim-delay) both; }
+.sw-anim-slide-left { animation: sw-slide-left var(--sw-anim-duration) var(--sw-anim-easing) var(--sw-anim-delay) both; }
+.sw-anim-slide-right{ animation: sw-slide-right var(--sw-anim-duration) var(--sw-anim-easing) var(--sw-anim-delay) both; }
+.sw-anim-scale-in   { animation: sw-scale-in   var(--sw-anim-duration) var(--sw-anim-easing) var(--sw-anim-delay) both; }
+.sw-anim-blur-in    { animation: sw-blur-in    var(--sw-anim-duration) var(--sw-anim-easing) var(--sw-anim-delay) both; }
+
+
+/* ══════════════════════════════════════════════════════════════
+ * Click effect keyframes
+ * ══════════════════════════════════════════════════════════════ */
+
+@keyframes sw-click-pulse-kf {
+	0%   { transform: scale(1); }
+	40%  { transform: scale(0.93); }
+	100% { transform: scale(1); }
+}
+
+@keyframes sw-click-bounce-kf {
+	0%   { transform: scale(1); }
+	30%  { transform: scale(0.9); }
+	60%  { transform: scale(1.07); }
+	80%  { transform: scale(0.97); }
+	100% { transform: scale(1); }
+}
+
+@keyframes sw-click-shake-kf {
+	0%, 100% { transform: translateX(0);   }
+	20%      { transform: translateX(-4px); }
+	40%      { transform: translateX( 4px); }
+	60%      { transform: translateX(-3px); }
+	80%      { transform: translateX( 3px); }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+ * Click effect classes
+ * Added and immediately removed by the clickEffect() action.
+ * Keep durations short — these should feel instantaneous.
+ * ══════════════════════════════════════════════════════════════ */
+
+.sw-click-pulse  { animation: sw-click-pulse-kf  280ms ease both; }
+.sw-click-bounce { animation: sw-click-bounce-kf 380ms ease both; }
+.sw-click-shake  { animation: sw-click-shake-kf  350ms ease both; }
+
+
+/* ══════════════════════════════════════════════════════════════
+ * Ripple effect
+ * Span elements injected by clickEffect('ripple') into the host element.
+ * Requires the host to have position:relative and overflow:hidden
+ * (Button already satisfies both).
+ * ══════════════════════════════════════════════════════════════ */
+
+@keyframes sw-ripple-anim {
+	from { transform: scale(0); opacity: 0.3;  }
+	to   { transform: scale(2.5); opacity: 0; }
+}
+
+.sw-ripple {
+	position: absolute;
+	border-radius: 50%;
+	background: currentColor;
+	pointer-events: none;
+	animation: sw-ripple-anim 550ms ease-out forwards;
+}

@@ -1,0 +1,54 @@
+/**
+ * svelte-weave base stylesheet.
+ *
+ * Import this once in your app root to enable CSS custom properties and base resets:
+ *
+ *   import 'svelte-weave/styles';
+ *
+ * Or, if using Tailwind, use the plugin instead (it injects the same vars via addBase):
+ *
+ *   // tailwind.config.js
+ *   import weavePlugin from 'svelte-weave/tailwind';
+ *   export default { plugins: [weavePlugin] };
+ */
+@import './variables.css';
+@import '../animations/animations.css';
+
+/**
+ * Minimal base reset scoped to svelte-weave elements only.
+ * Does NOT touch body, html, or any global selectors.
+ * Safe to import alongside any CSS framework.
+ */
+[class*='sw-'] {
+	box-sizing: border-box;
+}
+
+[class*='sw-']:focus-visible {
+	outline: 2px solid var(--sw-primary);
+	outline-offset: 2px;
+}
+
+/**
+ * Theme transition — only active during the brief window when ThemeToggle
+ * switches modes (.sw-transitioning is added/removed by the theme store).
+ * This prevents the jarring instant-snap while still honouring existing
+ * component-level transitions (hover, focus) at their normal speeds.
+ *
+ * If you prefer no transition on theme switch, add this to your CSS:
+ *   .sw-transitioning *, .sw-transitioning *::before, .sw-transitioning *::after {
+ *     transition-duration: 0ms !important;
+ *   }
+ */
+.sw-transitioning,
+.sw-transitioning *,
+.sw-transitioning *::before,
+.sw-transitioning *::after {
+	transition:
+		color            200ms ease,
+		background-color 200ms ease,
+		border-color     200ms ease,
+		box-shadow       200ms ease,
+		fill             200ms ease,
+		stroke           200ms ease
+		!important;
+}

@@ -1,0 +1,16 @@
+/* Dev playground stylesheet — not shipped in the npm package */
+@import '$lib/styles/index.css';
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	margin: 0;
+	padding: 0;
+	background-color: var(--sw-bg);
+	color: var(--sw-text);
+}

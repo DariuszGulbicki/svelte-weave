@@ -1,0 +1,408 @@
+/**
+ * svelte-weave CSS Custom Properties
+ * ====================================
+ * Override any of these in your own CSS to theme the entire component library.
+ * No build step required — just plain CSS variables.
+ *
+ * Shade scales (50–950) are auto-derived from each base color via color-mix().
+ * Override just the base to retheme an entire color family in one line:
+ *
+ *   :root { --sw-primary: #7c3aed; }  ← all 50–950 shades update automatically
+ *
+ * Or override individual shades for full control:
+ *
+ *   :root { --sw-primary-200: #ede9fe; --sw-primary-700: #6d28d9; }
+ *
+ * If you use Tailwind, import the plugin instead to sync your palette
+ * (including precise per-shade values) from your Tailwind theme automatically:
+ *
+ *   import { weavePlugin } from 'svelte-weave/tailwind';
+ */
+
+:root {
+	/**
+	 * color-scheme tells the browser to use its light-mode native UI elements
+	 * (scrollbars, form controls, etc.) by default.
+	 * Overridden to 'dark' by the .dark class and the system prefers-color-scheme
+	 * media query block below.
+	 */
+	color-scheme: light;
+
+	/* ============================================
+	 * Brand Colors
+	 * ============================================
+	 * Each family has a base variable (equivalent to shade 600) and an
+	 * auto-derived 50–950 scale via color-mix(in oklch, ...).
+	 * --sw-{color}-hover  defaults to the 700 shade.
+	 * --sw-{color}-active defaults to the 800 shade.
+	 * ============================================ */
+
+	/* -- Primary -------------------------------------------------- */
+	--sw-primary: #2563eb;
+	--sw-primary-50:  color-mix(in oklch, var(--sw-primary)  5%, white);
+	--sw-primary-100: color-mix(in oklch, var(--sw-primary) 10%, white);
+	--sw-primary-200: color-mix(in oklch, var(--sw-primary) 20%, white);
+	--sw-primary-300: color-mix(in oklch, var(--sw-primary) 35%, white);
+	--sw-primary-400: color-mix(in oklch, var(--sw-primary) 55%, white);
+	--sw-primary-500: color-mix(in oklch, var(--sw-primary) 75%, white);
+	--sw-primary-600: var(--sw-primary);
+	--sw-primary-700: color-mix(in oklch, var(--sw-primary) 80%, black);
+	--sw-primary-800: color-mix(in oklch, var(--sw-primary) 60%, black);
+	--sw-primary-900: color-mix(in oklch, var(--sw-primary) 40%, black);
+	--sw-primary-950: color-mix(in oklch, var(--sw-primary) 25%, black);
+	--sw-primary-hover:      var(--sw-primary-700);
+	--sw-primary-active:     var(--sw-primary-800);
+	--sw-primary-foreground: #ffffff;
+
+	/* -- Secondary (neutral surface — no color-mix scale) --------- */
+	--sw-secondary:            #f1f5f9;
+	--sw-secondary-hover:      #e2e8f0;
+	--sw-secondary-foreground: #0f172a;
+
+	/* -- Danger ---------------------------------------------------- */
+	--sw-danger: #dc2626;
+	--sw-danger-50:  color-mix(in oklch, var(--sw-danger)  5%, white);
+	--sw-danger-100: color-mix(in oklch, var(--sw-danger) 10%, white);
+	--sw-danger-200: color-mix(in oklch, var(--sw-danger) 20%, white);
+	--sw-danger-300: color-mix(in oklch, var(--sw-danger) 35%, white);
+	--sw-danger-400: color-mix(in oklch, var(--sw-danger) 55%, white);
+	--sw-danger-500: color-mix(in oklch, var(--sw-danger) 75%, white);
+	--sw-danger-600: var(--sw-danger);
+	--sw-danger-700: color-mix(in oklch, var(--sw-danger) 80%, black);
+	--sw-danger-800: color-mix(in oklch, var(--sw-danger) 60%, black);
+	--sw-danger-900: color-mix(in oklch, var(--sw-danger) 40%, black);
+	--sw-danger-950: color-mix(in oklch, var(--sw-danger) 25%, black);
+	--sw-danger-hover:      var(--sw-danger-700);
+	--sw-danger-active:     var(--sw-danger-800);
+	--sw-danger-foreground: #ffffff;
+
+	/* -- Success --------------------------------------------------- */
+	--sw-success: #16a34a;
+	--sw-success-50:  color-mix(in oklch, var(--sw-success)  5%, white);
+	--sw-success-100: color-mix(in oklch, var(--sw-success) 10%, white);
+	--sw-success-200: color-mix(in oklch, var(--sw-success) 20%, white);
+	--sw-success-300: color-mix(in oklch, var(--sw-success) 35%, white);
+	--sw-success-400: color-mix(in oklch, var(--sw-success) 55%, white);
+	--sw-success-500: color-mix(in oklch, var(--sw-success) 75%, white);
+	--sw-success-600: var(--sw-success);
+	--sw-success-700: color-mix(in oklch, var(--sw-success) 80%, black);
+	--sw-success-800: color-mix(in oklch, var(--sw-success) 60%, black);
+	--sw-success-900: color-mix(in oklch, var(--sw-success) 40%, black);
+	--sw-success-950: color-mix(in oklch, var(--sw-success) 25%, black);
+	--sw-success-hover:      var(--sw-success-700);
+	--sw-success-active:     var(--sw-success-800);
+	--sw-success-foreground: #ffffff;
+
+	/* -- Warning --------------------------------------------------- */
+	--sw-warning: #d97706;
+	--sw-warning-50:  color-mix(in oklch, var(--sw-warning)  5%, white);
+	--sw-warning-100: color-mix(in oklch, var(--sw-warning) 10%, white);
+	--sw-warning-200: color-mix(in oklch, var(--sw-warning) 20%, white);
+	--sw-warning-300: color-mix(in oklch, var(--sw-warning) 35%, white);
+	--sw-warning-400: color-mix(in oklch, var(--sw-warning) 55%, white);
+	--sw-warning-500: color-mix(in oklch, var(--sw-warning) 75%, white);
+	--sw-warning-600: var(--sw-warning);
+	--sw-warning-700: color-mix(in oklch, var(--sw-warning) 80%, black);
+	--sw-warning-800: color-mix(in oklch, var(--sw-warning) 60%, black);
+	--sw-warning-900: color-mix(in oklch, var(--sw-warning) 40%, black);
+	--sw-warning-950: color-mix(in oklch, var(--sw-warning) 25%, black);
+	--sw-warning-hover:      var(--sw-warning-700);
+	--sw-warning-active:     var(--sw-warning-800);
+	--sw-warning-foreground: #ffffff;
+
+	/* ============================================
+	 * Neutral / Surface Colors
+	 * ============================================ */
+	--sw-text: #0f172a;
+	--sw-text-muted: #64748b;
+	--sw-bg: #ffffff;
+	--sw-border: #e2e8f0;
+	--sw-ring: #2563eb40;
+
+	/* ============================================
+	 * Shape
+	 * ============================================ */
+	--sw-radius: 0.375rem;
+	--sw-radius-sm: 0.25rem;
+	--sw-radius-lg: 0.5rem;
+	--sw-radius-full: 9999px;
+
+	/* ============================================
+	 * Spacing
+	 * ============================================ */
+	--sw-spacing-xs: 0.25rem;
+	--sw-spacing-sm: 0.5rem;
+	--sw-spacing-md: 0.75rem;
+	--sw-spacing-lg: 1rem;
+	--sw-spacing-xl: 1.5rem;
+
+	/* ============================================
+	 * Typography
+	 * ============================================ */
+	--sw-font-size-sm: 0.875rem;
+	--sw-font-size-md: 1rem;
+	--sw-font-size-lg: 1.125rem;
+	--sw-font-weight-normal: 400;
+	--sw-font-weight-medium: 500;
+	--sw-font-weight-semibold: 600;
+
+	/* ============================================
+	 * Motion
+	 * ============================================ */
+	--sw-transition: 150ms ease;
+	--sw-transition-slow: 300ms ease;
+
+	/* ============================================
+	 * Shadows
+	 * ============================================ */
+	--sw-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+	--sw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+	--sw-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+	/* ============================================
+	 * Icons
+	 * Default: 1em — inherits the surrounding font-size automatically.
+	 * Override per-context: .my-header { --sw-icon-size: 1.5rem; }
+	 * ============================================ */
+	--sw-icon-size: 1em;
+
+	/* ============================================
+	 * Component Tokens
+	 * Each component reads these with fallbacks, so you only need to
+	 * override what you want to change.
+	 * ============================================ */
+
+	/* Badge */
+	--sw-badge-radius: 9999px;
+	--sw-badge-font-size: 0.75rem;
+	--sw-badge-font-weight: var(--sw-font-weight-medium);
+
+	/* Avatar */
+	--sw-avatar-radius: 9999px;
+	--sw-avatar-size-sm: 2rem;
+	--sw-avatar-size-md: 2.5rem;
+	--sw-avatar-size-lg: 3.5rem;
+	--sw-avatar-bg: var(--sw-primary-100);
+	--sw-avatar-color: var(--sw-primary-700);
+
+	/* Spinner */
+	--sw-spinner-color: var(--sw-primary);
+	--sw-spinner-track-color: var(--sw-border);
+
+	/* Progress */
+	--sw-progress-track-bg: var(--sw-border);
+	--sw-progress-radius: var(--sw-radius-full);
+
+	/* Input / Textarea / Select */
+	--sw-input-bg: var(--sw-bg);
+	--sw-input-border: var(--sw-border);
+	--sw-input-border-focus: var(--sw-primary);
+	--sw-input-radius: var(--sw-radius);
+	--sw-input-color: var(--sw-text);
+	--sw-input-placeholder: var(--sw-text-muted);
+	--sw-input-error-color: var(--sw-danger);
+	--sw-label-color: var(--sw-text);
+	--sw-label-font-size: var(--sw-font-size-sm);
+	--sw-label-font-weight: var(--sw-font-weight-medium);
+	--sw-helper-color: var(--sw-text-muted);
+
+	/* Checkbox / Radio */
+	--sw-control-border: var(--sw-border);
+	--sw-control-border-focus: var(--sw-primary);
+	--sw-control-checked-bg: var(--sw-primary);
+	--sw-control-radius: var(--sw-radius-sm);
+
+	/* Switch */
+	--sw-switch-track-off: var(--sw-border);
+	--sw-switch-track-on: var(--sw-primary);
+	--sw-switch-thumb: #ffffff;
+
+	/* Alert */
+	--sw-alert-radius: var(--sw-radius);
+	--sw-alert-border-width: 0px;
+
+	/* Toast */
+	--sw-toast-radius: var(--sw-radius);
+	--sw-toast-bg: var(--sw-bg);
+	--sw-toast-border: var(--sw-border);
+	--sw-toast-shadow: var(--sw-shadow-lg);
+	--sw-toast-accent-width: 4px;
+
+	/* Tooltip */
+	--sw-tooltip-bg: var(--sw-text);
+	--sw-tooltip-color: var(--sw-bg);
+	--sw-tooltip-radius: var(--sw-radius-sm);
+	--sw-tooltip-font-size: var(--sw-font-size-sm);
+	--sw-tooltip-delay: 0.2s;
+
+	/* Tabs */
+	--sw-tabs-border: var(--sw-border);
+	--sw-tab-active-color: var(--sw-primary);
+	--sw-tab-indicator-height: 2px;
+
+	/* Accordion */
+	--sw-accordion-border: var(--sw-border);
+	--sw-accordion-header-bg: transparent;
+	--sw-accordion-header-bg-hover: var(--sw-secondary);
+	--sw-accordion-radius: var(--sw-radius);
+
+	/* Card */
+	--sw-card-bg: var(--sw-bg);
+	--sw-card-border: var(--sw-border);
+	--sw-card-radius: var(--sw-radius-lg);
+	--sw-card-p: var(--sw-spacing-xl);
+
+	/* Table */
+	--sw-table-border: var(--sw-border);
+	--sw-table-header-bg: var(--sw-secondary);
+	--sw-table-stripe-bg: color-mix(in oklch, var(--sw-secondary) 50%, transparent);
+	--sw-table-hover-bg: var(--sw-secondary);
+	--sw-table-radius: var(--sw-radius);
+
+	/* Menu */
+	--sw-menu-bg: var(--sw-bg);
+	--sw-menu-border: var(--sw-border);
+	--sw-menu-shadow: var(--sw-shadow-lg);
+	--sw-menu-radius: var(--sw-radius);
+	--sw-menu-item-hover-bg: var(--sw-secondary);
+	--sw-menu-item-radius: var(--sw-radius-sm);
+
+	/* Modal */
+	--sw-modal-bg: var(--sw-bg);
+	--sw-modal-shadow: var(--sw-shadow-lg);
+	--sw-modal-radius: var(--sw-radius-lg);
+	--sw-modal-max-width: 32rem;
+	--sw-modal-p: var(--sw-spacing-xl);
+	--sw-modal-backdrop: rgba(0, 0, 0, 0.5);
+
+	/* Drawer */
+	--sw-drawer-bg: var(--sw-bg);
+	--sw-drawer-shadow: var(--sw-shadow-lg);
+	--sw-drawer-width: 20rem;
+	--sw-drawer-height: 60vh;
+	--sw-drawer-p: var(--sw-spacing-xl);
+	--sw-drawer-backdrop: rgba(0, 0, 0, 0.5);
+
+	/* Popover */
+	--sw-popover-bg: var(--sw-bg);
+	--sw-popover-border: var(--sw-border);
+	--sw-popover-shadow: var(--sw-shadow-lg);
+	--sw-popover-radius: var(--sw-radius);
+	--sw-popover-p: var(--sw-spacing-md);
+
+	/* Breadcrumbs */
+	--sw-breadcrumb-color: var(--sw-text-muted);
+	--sw-breadcrumb-active-color: var(--sw-text);
+	--sw-breadcrumb-separator-color: var(--sw-text-muted);
+
+	/* Pagination */
+	--sw-pagination-gap: 0.25rem;
+	--sw-pagination-item-min-width: 2.25rem;
+	--sw-pagination-item-radius: var(--sw-radius);
+
+	/* Link */
+	--sw-link-color: var(--sw-primary);
+	--sw-link-hover-color: var(--sw-primary-hover);
+
+	/* Divider */
+	--sw-divider-color: var(--sw-border);
+	--sw-divider-label-color: var(--sw-text-muted);
+	--sw-divider-label-font-size: var(--sw-font-size-sm);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * Dark Mode
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Three ways to activate dark mode — they all use the same CSS vars:
+ *
+ * 1. System preference (automatic, no JS needed)
+ *    - The @media block below applies when no override class is set.
+ *
+ * 2. Manual class override (JS theme store)
+ *    - `theme.setDark()` adds  class="dark"  to <html>
+ *    - `theme.setLight()` adds class="light" to <html>
+ *    - `theme.setSystem()` removes both classes → reverts to @media
+ *
+ * 3. Manual without JS
+ *    - Just add class="dark" to your <html> element.
+ *
+ * Selection priority (highest → lowest):
+ *   .dark class  >  .light class  >  prefers-color-scheme  >  :root defaults
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* System dark preference — only applies when no override class is present */
+@media (prefers-color-scheme: dark) {
+	:root:not(.light) {
+		color-scheme: dark;
+
+		--sw-primary: #3b82f6;
+		--sw-primary-hover: #2563eb;
+		--sw-primary-active: #1d4ed8;
+
+		--sw-secondary: #1e293b;
+		--sw-secondary-hover: #334155;
+		--sw-secondary-foreground: #f1f5f9;
+
+		--sw-danger: #f87171;
+		--sw-danger-hover: #ef4444;
+		--sw-danger-active: #dc2626;
+
+		--sw-success: #4ade80;
+		--sw-success-hover: #22c55e;
+		--sw-success-active: #16a34a;
+		--sw-success-foreground: #052e16;
+
+		--sw-warning: #fbbf24;
+		--sw-warning-hover: #f59e0b;
+		--sw-warning-active: #d97706;
+		--sw-warning-foreground: #451a03;
+
+		--sw-text: #f1f5f9;
+		--sw-text-muted: #94a3b8;
+		--sw-bg: #0f172a;
+		--sw-border: #1e293b;
+		--sw-ring: #3b82f640;
+
+		--sw-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+		--sw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+		--sw-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+	}
+}
+
+/* Explicit dark override (via class) — placed AFTER @media so it always wins */
+.dark {
+	color-scheme: dark;
+
+	--sw-primary: #3b82f6;
+	--sw-primary-hover: #2563eb;
+	--sw-primary-active: #1d4ed8;
+
+	--sw-secondary: #1e293b;
+	--sw-secondary-hover: #334155;
+	--sw-secondary-foreground: #f1f5f9;
+
+	--sw-danger: #f87171;
+	--sw-danger-hover: #ef4444;
+	--sw-danger-active: #dc2626;
+
+	--sw-success: #4ade80;
+	--sw-success-hover: #22c55e;
+	--sw-success-active: #16a34a;
+	--sw-success-foreground: #052e16;
+
+	--sw-warning: #fbbf24;
+	--sw-warning-hover: #f59e0b;
+	--sw-warning-active: #d97706;
+	--sw-warning-foreground: #451a03;
+
+	--sw-text: #f1f5f9;
+	--sw-text-muted: #94a3b8;
+	--sw-bg: #0f172a;
+	--sw-border: #1e293b;
+	--sw-ring: #3b82f640;
+
+	--sw-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+	--sw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+	--sw-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+}
