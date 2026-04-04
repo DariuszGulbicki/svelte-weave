@@ -1,6 +1,6 @@
 {
   "name": "svelte-weave",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "A minimal, highly customizable Svelte component library — zero CSS framework required, zero configuration needed to look good.",
   "keywords": [
     "svelte",
