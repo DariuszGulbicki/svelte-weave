@@ -34,7 +34,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19.0"
   },
   "svelte": "./dist/index.js",
   "types": "./dist/index.d.ts",
