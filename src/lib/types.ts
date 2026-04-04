@@ -2,9 +2,16 @@
  * Shared TypeScript types for svelte-weave components.
  * Import these in your app for full type safety:
  *   import type { ButtonProps, Variant, Size, IconInput } from 'svelte-weave';
+ *
+ * For building new components, prefer the engine mix-ins:
+ *   import type { WeaveDisplayProps, WeaveInteractiveProps } from 'svelte-weave';
  */
 
 import type { ComponentType, SvelteComponent } from 'svelte';
+import type { WeaveInteractiveProps } from '$lib/engine/props.js';
+
+// Re-export engine types so consumers only need to import from 'svelte-weave'
+export type { WeaveDisplayProps, WeaveInteractiveProps, WithIcons, WithLoading, WithAnimations, WithLink } from '$lib/engine/props.js';
 
 /**
  * Component size variants.
@@ -145,27 +152,17 @@ export interface RevealOptions {
 }
 
 
-export interface ButtonProps extends WeaveBaseProps {
+export interface ButtonProps extends WeaveInteractiveProps {
 	/** Visual style variant. @default 'primary' */
 	variant?: Variant;
 	/** Size of the button. @default 'md' */
 	size?: Size;
 	/** HTML button type attribute. Ignored when `href` is set. @default 'button' */
 	type?: 'button' | 'submit' | 'reset';
-	/**
-	 * When provided, the component renders as an `<a>` tag instead of `<button>`.
-	 * Supports SvelteKit client-side navigation out of the box.
-	 */
-	href?: string;
-	/** Link target attribute. Only used when `href` is set. */
-	target?: string;
-	/** Shows a spinner and prevents interaction. Sets aria-busy on the element. @default false */
-	loading?: boolean;
 	/** Stretches the button to fill its container (width: 100%). @default false */
 	fullWidth?: boolean;
 	/**
 	 * Renders as a square icon-button with equal padding on all sides.
-	 * Pair with the `icon-left` or `icon-right` named slot (or default slot) to build icon buttons.
 	 * @default false
 	 */
 	square?: boolean;
@@ -176,29 +173,9 @@ export interface ButtonProps extends WeaveBaseProps {
 	rounded?: boolean;
 	/**
 	 * Adds a drop shadow that intensifies on hover.
-	 * Equivalent to `style="--sw-btn-shadow: var(--sw-shadow); --sw-btn-shadow-hover: var(--sw-shadow-lg)"`.
 	 * @default false
 	 */
 	shadow?: boolean;
-	/**
-	 * Icon rendered before the button label.
-	 * Accepts an SVG string, a registered icon name, or a Svelte component.
-	 * The `icon-left` named slot takes priority when both are provided.
-	 * When `loading` is true, the spinner replaces the icon automatically.
-	 */
-	iconLeft?: IconInput;
-	/**
-	 * Icon rendered after the button label.
-	 * Accepts an SVG string, a registered icon name, or a Svelte component.
-	 * The `icon-right` named slot takes priority when both is provided.
-	 */
-	iconRight?: IconInput;
-	/**
-	 * On-click animation effect.
-	 * Built-ins: 'pulse' | 'bounce' | 'shake' | 'ripple'
-	 * Custom effects via `registerClickPreset`.
-	 */
-	clickEffect?: string;
 }
 
 // ─── Foundations ─────────────────────────────────────────────────────────────

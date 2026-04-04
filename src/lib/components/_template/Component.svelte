@@ -1,140 +1,164 @@
 <!--
   SVELTE-WEAVE COMPONENT TEMPLATE
   =================================
-  Copy this folder, rename it, and fill in the TODOs to add a new component.
-
-  Quick steps:
-  1. cp -r src/lib/components/_template src/lib/components/MyComponent
+  Steps to add a new component:
+  1. Copy this folder:   Copy-Item -Recurse src/lib/components/_template src/lib/components/MyComponent
   2. Rename Component.svelte → MyComponent.svelte
-  3. Add MyComponentProps interface to src/lib/types.ts
-  4. Update this folder's index.ts exports
+  3. Add MyComponentProps to src/lib/types.ts  (extend WeaveDisplayProps or WeaveInteractiveProps)
+  4. Update this folder's index.ts
   5. Add the export to src/lib/index.ts
-  6. Add theming vars to src/lib/styles/variables.css if needed
-  7. Add a demo section to src/routes/+page.svelte
+  6. Add --sw-mycomp-* vars to src/lib/styles/variables.css if needed
+  7. Add a demo to src/routes/+page.svelte
+
+  ═══════════════════════════════════════════════════════════════════════════
+  PATH A — DISPLAY COMPONENT (recommended for most components)
+  ═══════════════════════════════════════════════════════════════════════════
+  Use for: Badge, Alert, Card, Tag, Banner, Chip, etc.
+  Icons, animations, and loading are wired automatically by <WeaveBase>.
+  Delete the "PATH B" section below when using this path.
 -->
 <script lang="ts">
-	// 1. Import shared types — $lib resolves to src/lib/ during dev
-	//    and is rewritten to relative paths in the compiled package output.
-	import type { WeaveBaseProps, Size, Variant } from '$lib/types.js';
+	// TODO: replace 'Component' with 'MyComponent' and update the Props import
+	import type { WeaveDisplayProps, Size, Variant } from '$lib/types.js';
+	import { buildClass } from '$lib/engine/class.js';
+	import WeaveBase from '$lib/engine/WeaveBase.svelte';
 
-	// 2. Import the cn() class-merge utility (Tailwind-safe, no extra deps)
-	import { cn } from '$lib/utils.js';
+	// TODO: replace with your component's own Props interface from types.ts
+	type $$Props = WeaveDisplayProps & { [key: string]: unknown };
 
-	// 3. Define $$Props to merge your props with arbitrary HTML attributes.
-	//    This enables aria-*, data-*, and event handler forwarding via $$restProps.
-	//    TODO: replace WeaveBaseProps with your component's own Props interface.
-	type $$Props = WeaveBaseProps & { [key: string]: unknown };
-
-	// 4. Declare props using Svelte 4 `export let` syntax.
-	//    Do NOT use Svelte 5 runes ($state, $props) — this library targets Svelte >=4.
+	// ── Props ──────────────────────────────────────────────────────────────
 	export let variant: Variant = 'primary';
 	export let size: Size = 'md';
 	export let disabled = false;
 	export let style: string | undefined = undefined;
 
-	// 5. `class` is a reserved word. Use an alias to extract it from $$restProps,
-	//    preventing duplicate class application when spreading $$restProps.
+	// Icons — forwarded to WeaveBase; no manual wiring needed
+	export let iconLeft: $$Props['iconLeft'] = undefined;
+	export let iconRight: $$Props['iconRight'] = undefined;
+
+	// `class` alias — required because `class` is a reserved word
 	let className: string | undefined = undefined;
 	export { className as class };
 
-	// 6. Build the class string reactively.
-	//    Always put `className` last so consumer Tailwind overrides win.
-	$: classes = cn(
-		'sw-component', // TODO: rename to match your component, e.g. 'sw-card'
-		`sw-component--${variant}`,
-		`sw-component--${size}`,
-		disabled && 'sw-component--disabled',
-		className // ← ALWAYS pass this last
+	// ── Class ──────────────────────────────────────────────────────────────
+	// buildClass(base, [modifiers], { booleanFlags }, consumerClass)
+	// TODO: rename 'sw-component' to match your component, e.g. 'sw-badge'
+	$: classes = buildClass(
+		'sw-component',
+		[variant, size],
+		{ disabled },
+		className
 	);
 </script>
 
 <!--
-  7. Spread $$restProps to forward aria-*, data-*, on:click, etc.
-     Both `class` and `style` are already handled above, so they
-     won't appear in $$restProps (they were extracted by export let).
-
-  IMPORTANT — Edge runtime safety:
-     Never access window/document/localStorage/navigator without an environment guard.
-     Use SvelteKit's `browser` boolean from the environment helpers before touching DOM APIs.
-     This keeps the component safe for Cloudflare Workers / Netlify / Vercel edge SSR.
+  WeaveBase handles:  icons (left/right) • loading spinner • click animations • $$restProps forwarding
+  Add `loading` and `clickEffect` props above (and to your Props interface) if your component needs them.
 -->
-<div class={classes} {style} {...$$restProps}>
-	<!-- 8. Default slot lets consumers inject arbitrary content -->
+<WeaveBase {classes} {style} {disabled} {iconLeft} {iconRight} {...$$restProps}>
+	<slot name="icon-left" slot="icon-left" />
 	<slot />
-</div>
+	<slot name="icon-right" slot="icon-right" />
+</WeaveBase>
+
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  PATH B — INTERACTIVE COMPONENT (button, anchor, input root)
+  ═══════════════════════════════════════════════════════════════════════════
+  Use for: Button variants, MenuItem, LinkCard, custom interactive elements.
+  Wire icons/animations manually as shown — this is identical to Button.svelte.
+  Delete the "PATH A" section above (and WeaveBase import) when using this path.
+
+  <script lang="ts">
+    import type { WeaveInteractiveProps, Size, Variant } from '$lib/types.js';
+    import { buildClass } from '$lib/engine/class.js';
+    import WeaveIcon from '$lib/icons/WeaveIcon.svelte';
+    import Spinner from '$lib/components/Spinner/Spinner.svelte';
+    import { clickEffect as clickEffectAction } from '$lib/animations/actions.js';
+
+    type $$Props = WeaveInteractiveProps & { [key: string]: unknown };
+
+    export let variant: Variant = 'primary';
+    export let size: Size = 'md';
+    export let disabled = false;
+    export let loading = false;
+    export let href: $$Props['href'] = undefined;
+    export let target: $$Props['target'] = undefined;
+    export let rel: $$Props['rel'] = undefined;
+    export let iconLeft: $$Props['iconLeft'] = undefined;
+    export let iconRight: $$Props['iconRight'] = undefined;
+    export let clickEffect: string | undefined = undefined;
+    export let style: string | undefined = undefined;
+    let className: string | undefined = undefined;
+    export { className as class };
+
+    $: classes = buildClass('sw-component', [variant, size], { disabled, loading }, className);
+    $: tag = href ? 'a' : 'button';
+  </script>
+
+  <svelte:element
+    this={tag}
+    class={classes}
+    {style}
+    {href}
+    {target}
+    {rel}
+    disabled={!href && (disabled || loading) ? true : undefined}
+    aria-busy={loading || undefined}
+    use:clickEffectAction={clickEffect}
+    {...$$restProps}
+  >
+    {#if loading}
+      <Spinner size="sm" aria-hidden="true" />
+    {:else if $$slots['icon-left']}
+      <slot name="icon-left" />
+    {:else if iconLeft !== undefined}
+      <WeaveIcon icon={iconLeft} class="sw-component__icon" />
+    {/if}
+
+    <slot />
+
+    {#if $$slots['icon-right']}
+      <slot name="icon-right" />
+    {:else if iconRight !== undefined}
+      <WeaveIcon icon={iconRight} class="sw-component__icon" />
+    {/if}
+  </svelte:element>
+-->
 
 <style>
-	/* ---- Base styles ----
-	 * Use --sw-* CSS variables for ALL colors, sizes, spacing, and effects.
-	 * This is what enables zero-config CSS-var theming without Tailwind.
+	/*
+	 * IMPORTANT: Use :global() for all selectors here.
+	 * WeaveBase renders the root element as a child component, so Svelte's scoped
+	 * CSS hash won't reach it without :global(). This is safe because your class
+	 * name (e.g. .sw-badge, .sw-chip) is unique across the library.
+	 *
+	 * Use --sw-* CSS variables for ALL values — never hardcode colors/sizes.
 	 */
-	.sw-component {
+	:global(.sw-component) {
 		/* TODO: core structural styles */
-		display: block;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sw-spacing-xs);
 		border-radius: var(--sw-radius);
 		transition: var(--sw-transition);
 	}
 
-	/* ---- Size variants ---- */
-	.sw-component--sm {
-		/* TODO */
-		font-size: var(--sw-font-size-sm);
-		padding: var(--sw-spacing-xs) var(--sw-spacing-sm);
-	}
+	/* ── Size variants ── */
+	:global(.sw-component--sm) { font-size: var(--sw-font-size-sm); padding: var(--sw-spacing-xs) var(--sw-spacing-sm); }
+	:global(.sw-component--md) { font-size: var(--sw-font-size-md); padding: var(--sw-spacing-sm) var(--sw-spacing-md); }
+	:global(.sw-component--lg) { font-size: var(--sw-font-size-lg); padding: var(--sw-spacing-md) var(--sw-spacing-lg); }
 
-	.sw-component--md {
-		/* TODO */
-		font-size: var(--sw-font-size-md);
-		padding: var(--sw-spacing-sm) var(--sw-spacing-md);
-	}
+	/* ── Color variants ── */
+	:global(.sw-component--primary)   { background-color: var(--sw-primary);   color: var(--sw-primary-foreground); }
+	:global(.sw-component--secondary) { background-color: var(--sw-secondary); color: var(--sw-secondary-foreground); }
+	:global(.sw-component--outline)   { background: transparent; border: 1px solid var(--sw-border); color: var(--sw-text); }
+	:global(.sw-component--ghost)     { background: transparent; color: var(--sw-text); }
+	:global(.sw-component--danger)    { background-color: var(--sw-danger);    color: var(--sw-danger-foreground); }
+	:global(.sw-component--success)   { background-color: var(--sw-success);   color: var(--sw-success-foreground); }
+	:global(.sw-component--warning)   { background-color: var(--sw-warning);   color: var(--sw-warning-foreground); }
 
-	.sw-component--lg {
-		/* TODO */
-		font-size: var(--sw-font-size-lg);
-		padding: var(--sw-spacing-md) var(--sw-spacing-lg);
-	}
-
-	/* ---- Color variants ---- */
-	.sw-component--primary {
-		/* TODO */
-		background-color: var(--sw-primary);
-		color: var(--sw-primary-foreground);
-	}
-
-	.sw-component--secondary {
-		/* TODO */
-		background-color: var(--sw-secondary);
-		color: var(--sw-secondary-foreground);
-	}
-
-	.sw-component--outline {
-		/* TODO */
-		background-color: transparent;
-		border: 1px solid var(--sw-border);
-		color: var(--sw-text);
-	}
-
-	.sw-component--ghost {
-		/* TODO */
-		background-color: transparent;
-		color: var(--sw-text);
-	}
-
-	.sw-component--danger {
-		/* TODO */
-		background-color: var(--sw-danger);
-		color: var(--sw-danger-foreground);
-	}
-
-	/* ---- States ---- */
-	.sw-component--disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-		pointer-events: none;
-	}
-
-	.sw-component:focus-visible {
-		outline: 2px solid var(--sw-primary);
-		outline-offset: 2px;
-	}
+	/* ── States ── */
+	:global(.sw-component--disabled) { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+	:global(.sw-component:focus-visible) { outline: 2px solid var(--sw-primary); outline-offset: 2px; }
 </style>
