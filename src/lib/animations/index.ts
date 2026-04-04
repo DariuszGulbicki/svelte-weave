@@ -1,5 +1,6 @@
 // Actions
-export { reveal, clickEffect } from './actions.js';
+export { reveal, clickEffect, weaveFeatures } from './actions.js';
+export type { WeaveRevealInput, WeaveFeaturesParams } from './actions.js';
 
 // Preset registry
 export {

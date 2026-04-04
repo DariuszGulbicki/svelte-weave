@@ -9,7 +9,9 @@
 
 import { BROWSER } from 'esm-env';
 import { resolveRevealPreset, resolveClickPreset } from './presets.js';
-import type { RevealOptions } from '$lib/types.js';
+import type { RevealOptions, WeaveRevealInput, WeaveFeaturesParams } from '$lib/types.js';
+
+export type { WeaveRevealInput, WeaveFeaturesParams };
 
 // ─── reveal ──────────────────────────────────────────────────────────────────
 
@@ -162,4 +164,58 @@ function createRipple(node: HTMLElement, event: MouseEvent) {
 	node.appendChild(ripple);
 
 	ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+}
+
+
+// ─── weaveFeatures ────────────────────────────────────────────────────────────
+
+/**
+ * Compound Svelte action that wires ALL universal svelte-weave features onto
+ * any element in a single line. Currently: `reveal` + `clickEffect`.
+ *
+ * This is the canonical way to make a new component animation-ready:
+ * ```svelte
+ * <div use:weaveFeatures={features} ...>
+ * ```
+ * where `features` is a `$:`-reactive `WeaveFeaturesParams` object.
+ *
+ * @example
+ * ```svelte
+ * $: features = { reveal, clickEffect } satisfies WeaveFeaturesParams;
+ * <div use:weaveFeatures={features}>
+ * ```
+ */
+export function weaveFeatures(node: HTMLElement, params: WeaveFeaturesParams = {}) {
+	if (!BROWSER) return {};
+
+	type ActionHandle = { update?: (v: unknown) => void; destroy?: () => void };
+	let revealHandle: ActionHandle | undefined;
+	let clickHandle: ActionHandle | undefined;
+
+	function resolveRevealOptions(r: WeaveRevealInput): RevealOptions {
+		if (r === true) return {};
+		if (typeof r === 'string') return { preset: r };
+		return r as RevealOptions;
+	}
+
+	function setup(p: WeaveFeaturesParams) {
+		revealHandle?.destroy?.();
+		clickHandle?.destroy?.();
+		revealHandle = undefined;
+		clickHandle = undefined;
+		if (p.reveal) revealHandle = reveal(node, resolveRevealOptions(p.reveal)) as ActionHandle;
+		if (p.clickEffect) clickHandle = clickEffect(node, p.clickEffect) as ActionHandle;
+	}
+
+	setup(params);
+
+	return {
+		update(newParams: WeaveFeaturesParams = {}) {
+			setup(newParams);
+		},
+		destroy() {
+			revealHandle?.destroy?.();
+			clickHandle?.destroy?.();
+		}
+	};
 }

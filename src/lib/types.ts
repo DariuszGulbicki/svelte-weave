@@ -11,7 +11,7 @@ import type { ComponentType, SvelteComponent } from 'svelte';
 import type { WeaveInteractiveProps } from '$lib/engine/props.js';
 
 // Re-export engine types so consumers only need to import from 'svelte-weave'
-export type { WeaveDisplayProps, WeaveInteractiveProps, WithIcons, WithLoading, WithAnimations, WithLink } from '$lib/engine/props.js';
+export type { WeaveComponentProps, WeaveDisplayProps, WeaveInteractiveProps, WithIcons, WithLoading, WithAnimations, WithLink } from '$lib/engine/props.js';
 
 /**
  * Component size variants.
@@ -149,6 +149,30 @@ export interface RevealOptions {
 	once?: boolean;
 	/** IntersectionObserver threshold (0–1). How much of the element must be visible. @default 0.15 */
 	threshold?: number;
+}
+
+/**
+ * Flexible input for the `reveal` animation.
+ * - `true` — use default `fadeIn` preset
+ * - `string` — a preset name, e.g. `'slideUp'`
+ * - `RevealOptions` — full control
+ */
+export type WeaveRevealInput = boolean | string | RevealOptions;
+
+/**
+ * Parameters for the `weaveFeatures` Svelte action.
+ * Wire universal animation features onto any component's root element in one line.
+ *
+ * @example
+ * ```svelte
+ * <div use:weaveFeatures={{ reveal: 'slideUp', clickEffect: 'ripple' }}>
+ * ```
+ */
+export interface WeaveFeaturesParams {
+	/** Scroll-in animation. Pass `true` for default fade, a preset name, or full `RevealOptions`. */
+	reveal?: WeaveRevealInput;
+	/** Click animation preset. Built-ins: `pulse`, `bounce`, `shake`, `ripple`. */
+	clickEffect?: string;
 }
 
 

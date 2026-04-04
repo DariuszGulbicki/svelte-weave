@@ -19,10 +19,25 @@
  */
 
 import type { ComponentType, SvelteComponent } from 'svelte';
-import type { WeaveBaseProps, IconInput } from '$lib/types.js';
+import type { WeaveBaseProps, IconInput, WeaveRevealInput } from '$lib/types.js';
 
 // Re-export WeaveBaseProps so consumers only need to import from engine
 export type { WeaveBaseProps };
+
+/**
+ * Base for **all** svelte-weave components.
+ * Every component has these two universal animation capabilities:
+ * - `reveal` — scroll-in animation (IntersectionObserver)
+ * - `clickEffect` — on-click animation
+ *
+ * Wire them with one line: `<div use:weaveFeatures={features}>`
+ */
+export interface WeaveComponentProps extends WeaveBaseProps {
+	/** Scroll-in animation. Pass `true` for default fade, a preset name (`'slideUp'`), or full `RevealOptions`. */
+	reveal?: WeaveRevealInput;
+	/** Click animation preset. Built-ins: `pulse`, `bounce`, `shake`, `ripple`. */
+	clickEffect?: string;
+}
 
 // ─── Feature mix-ins ──────────────────────────────────────────────────────────
 
@@ -83,7 +98,7 @@ export interface WithLink {
 
 /**
  * Base for **display / presentational** components (Badge, Alert, Card, etc.).
- * Provides: base props + icons.
+ * Provides: base props + universal animations (reveal + clickEffect) + icons.
  *
  * @example
  * ```ts
@@ -93,11 +108,11 @@ export interface WithLink {
  * }
  * ```
  */
-export interface WeaveDisplayProps extends WeaveBaseProps, WithIcons {}
+export interface WeaveDisplayProps extends WeaveComponentProps, WithIcons {}
 
 /**
  * Base for **interactive** components (Button, Link, MenuItem, etc.).
- * Provides: base props + icons + loading + click animations + link rendering.
+ * Provides: base props + universal animations (reveal + clickEffect) + icons + loading + link rendering.
  *
  * @example
  * ```ts
@@ -107,4 +122,4 @@ export interface WeaveDisplayProps extends WeaveBaseProps, WithIcons {}
  * }
  * ```
  */
-export interface WeaveInteractiveProps extends WeaveBaseProps, WithIcons, WithLoading, WithAnimations, WithLink {}
+export interface WeaveInteractiveProps extends WeaveComponentProps, WithIcons, WithLoading, WithLink {}

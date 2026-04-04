@@ -20,7 +20,6 @@ export type {
 	WithIcons,
 	WithLoading,
 	WithAnimations,
-	WithLink,
-	WeaveDisplayProps,
+	WithLink,	WeaveComponentProps,	WeaveDisplayProps,
 	WeaveInteractiveProps,
 } from './props.js';

@@ -10,18 +10,23 @@
   6. Add --sw-mycomp-* vars to src/lib/styles/variables.css if needed
   7. Add a demo to src/routes/+page.svelte
 
+  KEY CONCEPT
+  ─────────────────────────────────────────────────────────────────────────
+  You OWN the root element. Add `use:weaveFeatures={features}` to it —
+  that's the only line you need for universal animation support (reveal + clickEffect).
+  Icons, loading, etc. are opt-in and wired manually only when your component needs them.
+
   ═══════════════════════════════════════════════════════════════════════════
   PATH A — DISPLAY COMPONENT (recommended for most components)
   ═══════════════════════════════════════════════════════════════════════════
   Use for: Badge, Alert, Card, Tag, Banner, Chip, etc.
-  Icons, animations, and loading are wired automatically by <WeaveBase>.
   Delete the "PATH B" section below when using this path.
 -->
 <script lang="ts">
 	// TODO: replace 'Component' with 'MyComponent' and update the Props import
-	import type { WeaveDisplayProps, Size, Variant } from '$lib/types.js';
+	import type { WeaveDisplayProps, Size, Variant, WeaveFeaturesParams } from '$lib/types.js';
 	import { buildClass } from '$lib/engine/class.js';
-	import WeaveBase from '$lib/engine/WeaveBase.svelte';
+	import { weaveFeatures } from '$lib/animations/actions.js';
 
 	// TODO: replace with your component's own Props interface from types.ts
 	type $$Props = WeaveDisplayProps & { [key: string]: unknown };
@@ -32,9 +37,9 @@
 	export let disabled = false;
 	export let style: string | undefined = undefined;
 
-	// Icons — forwarded to WeaveBase; no manual wiring needed
-	export let iconLeft: $$Props['iconLeft'] = undefined;
-	export let iconRight: $$Props['iconRight'] = undefined;
+	// Universal animation props — always present via WeaveComponentProps
+	export let reveal: $$Props['reveal'] = undefined;
+	export let clickEffect: $$Props['clickEffect'] = undefined;
 
 	// `class` alias — required because `class` is a reserved word
 	let className: string | undefined = undefined;
@@ -49,32 +54,34 @@
 		{ disabled },
 		className
 	);
+
+	// ── Universal features (animations) ───────────────────────────────────
+	// One reactive object — weaveFeatures wires reveal + clickEffect automatically.
+	$: features = { reveal, clickEffect } satisfies WeaveFeaturesParams;
 </script>
 
 <!--
-  WeaveBase handles:  icons (left/right) • loading spinner • click animations • $$restProps forwarding
-  Add `loading` and `clickEffect` props above (and to your Props interface) if your component needs them.
+  Author owns the root element. use:weaveFeatures is the only required wiring.
+  Add opt-in features (icons, loading) below when your component needs them.
+  See Button.svelte for a full interactive example with icons + loading.
 -->
-<WeaveBase {classes} {style} {disabled} {iconLeft} {iconRight} {...$$restProps}>
-	<slot name="icon-left" slot="icon-left" />
+<div class={classes} {style} use:weaveFeatures={features} {...$$restProps}>
 	<slot />
-	<slot name="icon-right" slot="icon-right" />
-</WeaveBase>
+</div>
 
 <!--
   ═══════════════════════════════════════════════════════════════════════════
   PATH B — INTERACTIVE COMPONENT (button, anchor, input root)
   ═══════════════════════════════════════════════════════════════════════════
   Use for: Button variants, MenuItem, LinkCard, custom interactive elements.
-  Wire icons/animations manually as shown — this is identical to Button.svelte.
-  Delete the "PATH A" section above (and WeaveBase import) when using this path.
+  Wire icons/loading manually as shown. Delete PATH A above when using this path.
 
   <script lang="ts">
-    import type { WeaveInteractiveProps, Size, Variant } from '$lib/types.js';
+    import type { WeaveInteractiveProps, Size, Variant, WeaveFeaturesParams } from '$lib/types.js';
     import { buildClass } from '$lib/engine/class.js';
     import WeaveIcon from '$lib/icons/WeaveIcon.svelte';
     import Spinner from '$lib/components/Spinner/Spinner.svelte';
-    import { clickEffect as clickEffectAction } from '$lib/animations/actions.js';
+    import { weaveFeatures } from '$lib/animations/actions.js';
 
     type $$Props = WeaveInteractiveProps & { [key: string]: unknown };
 
@@ -87,13 +94,15 @@
     export let rel: $$Props['rel'] = undefined;
     export let iconLeft: $$Props['iconLeft'] = undefined;
     export let iconRight: $$Props['iconRight'] = undefined;
-    export let clickEffect: string | undefined = undefined;
+    export let reveal: $$Props['reveal'] = undefined;
+    export let clickEffect: $$Props['clickEffect'] = undefined;
     export let style: string | undefined = undefined;
     let className: string | undefined = undefined;
     export { className as class };
 
     $: classes = buildClass('sw-component', [variant, size], { disabled, loading }, className);
     $: tag = href ? 'a' : 'button';
+    $: features = { reveal, clickEffect } satisfies WeaveFeaturesParams;
   </script>
 
   <svelte:element
@@ -105,7 +114,7 @@
     {rel}
     disabled={!href && (disabled || loading) ? true : undefined}
     aria-busy={loading || undefined}
-    use:clickEffectAction={clickEffect}
+    use:weaveFeatures={features}
     {...$$restProps}
   >
     {#if loading}
@@ -128,14 +137,11 @@
 
 <style>
 	/*
-	 * IMPORTANT: Use :global() for all selectors here.
-	 * WeaveBase renders the root element as a child component, so Svelte's scoped
-	 * CSS hash won't reach it without :global(). This is safe because your class
-	 * name (e.g. .sw-badge, .sw-chip) is unique across the library.
-	 *
-	 * Use --sw-* CSS variables for ALL values — never hardcode colors/sizes.
+	 * Use CSS custom properties (--sw-*) for ALL values — never hardcode colors/sizes.
+	 * Scoped CSS works normally here since the root element is owned by this component.
+	 * TODO: rename .sw-component to match your component, e.g. .sw-badge
 	 */
-	:global(.sw-component) {
+	.sw-component {
 		/* TODO: core structural styles */
 		display: inline-flex;
 		align-items: center;
@@ -145,20 +151,20 @@
 	}
 
 	/* ── Size variants ── */
-	:global(.sw-component--sm) { font-size: var(--sw-font-size-sm); padding: var(--sw-spacing-xs) var(--sw-spacing-sm); }
-	:global(.sw-component--md) { font-size: var(--sw-font-size-md); padding: var(--sw-spacing-sm) var(--sw-spacing-md); }
-	:global(.sw-component--lg) { font-size: var(--sw-font-size-lg); padding: var(--sw-spacing-md) var(--sw-spacing-lg); }
+	.sw-component--sm { font-size: var(--sw-font-size-sm); padding: var(--sw-spacing-xs) var(--sw-spacing-sm); }
+	.sw-component--md { font-size: var(--sw-font-size-md); padding: var(--sw-spacing-sm) var(--sw-spacing-md); }
+	.sw-component--lg { font-size: var(--sw-font-size-lg); padding: var(--sw-spacing-md) var(--sw-spacing-lg); }
 
 	/* ── Color variants ── */
-	:global(.sw-component--primary)   { background-color: var(--sw-primary);   color: var(--sw-primary-foreground); }
-	:global(.sw-component--secondary) { background-color: var(--sw-secondary); color: var(--sw-secondary-foreground); }
-	:global(.sw-component--outline)   { background: transparent; border: 1px solid var(--sw-border); color: var(--sw-text); }
-	:global(.sw-component--ghost)     { background: transparent; color: var(--sw-text); }
-	:global(.sw-component--danger)    { background-color: var(--sw-danger);    color: var(--sw-danger-foreground); }
-	:global(.sw-component--success)   { background-color: var(--sw-success);   color: var(--sw-success-foreground); }
-	:global(.sw-component--warning)   { background-color: var(--sw-warning);   color: var(--sw-warning-foreground); }
+	.sw-component--primary   { background-color: var(--sw-primary);   color: var(--sw-primary-foreground); }
+	.sw-component--secondary { background-color: var(--sw-secondary); color: var(--sw-secondary-foreground); }
+	.sw-component--outline   { background: transparent; border: 1px solid var(--sw-border); color: var(--sw-text); }
+	.sw-component--ghost     { background: transparent; color: var(--sw-text); }
+	.sw-component--danger    { background-color: var(--sw-danger);    color: var(--sw-danger-foreground); }
+	.sw-component--success   { background-color: var(--sw-success);   color: var(--sw-success-foreground); }
+	.sw-component--warning   { background-color: var(--sw-warning);   color: var(--sw-warning-foreground); }
 
 	/* ── States ── */
-	:global(.sw-component--disabled) { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
-	:global(.sw-component:focus-visible) { outline: 2px solid var(--sw-primary); outline-offset: 2px; }
+	.sw-component--disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+	.sw-component:focus-visible { outline: 2px solid var(--sw-primary); outline-offset: 2px; }
 </style>

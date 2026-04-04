@@ -47,7 +47,7 @@ export { theme, resolvedTheme, themeScript, ThemeToggle } from './theme/index.js
 export { WeaveIcon, registerIconResolver, unregisterIconResolver, clearIconResolvers, resolveIcon } from './icons/index.js';
 
 // ─── Animation system ────────────────────────────────────────────────────────
-export { reveal, clickEffect, registerRevealPreset, registerClickPreset, resolveRevealPreset, resolveClickPreset } from './animations/index.js';
+export { reveal, clickEffect, weaveFeatures, registerRevealPreset, registerClickPreset, resolveRevealPreset, resolveClickPreset } from './animations/index.js';
 
 // ─── Component engine ─────────────────────────────────────────────────────────
 // Utilities and base types for building custom components on top of svelte-weave
@@ -56,8 +56,9 @@ export { buildClass, WeaveBase } from './engine/index.js';
 // ─── Types ────────────────────────────────────────────────────────────────
 export type {
 	Size, Variant, WeaveBaseProps, IconInput, IconResolver, WeaveIconProps, RevealOptions,
+	WeaveRevealInput, WeaveFeaturesParams,
 	// Engine mix-ins (for building custom components)
-	WeaveDisplayProps, WeaveInteractiveProps, WithIcons, WithLoading, WithAnimations, WithLink,
+	WeaveComponentProps, WeaveDisplayProps, WeaveInteractiveProps, WithIcons, WithLoading, WithAnimations, WithLink,
 	// Foundations
 	DividerProps, BadgeProps, AvatarProps, SpinnerProps, ProgressProps,
 	HeadingProps, TextProps, LinkProps,
