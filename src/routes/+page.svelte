@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button } from '$lib/index.js';
+	import EngineTag from './EngineTag.svelte';
 </script>
 
 <svelte:head>
@@ -59,6 +60,53 @@
 			<form on:submit|preventDefault={() => alert('Submitted!')}>
 				<Button type="submit" variant="primary">Submit form</Button>
 			</form>
+		</div>
+	</section>
+
+	<!-- ─── Engine demo (EngineTag) ────────────────────────────────── -->
+	<section>
+		<h2>Engine demo — EngineTag</h2>
+		<p class="hint">
+			Built in ~35 lines using <code>WeaveBase</code> + <code>buildClass()</code>.
+			Icons, click animations, and $$restProps forwarding are wired automatically.
+		</p>
+
+		<h3>Variants</h3>
+		<div class="row">
+			<EngineTag variant="primary">Primary</EngineTag>
+			<EngineTag variant="secondary">Secondary</EngineTag>
+			<EngineTag variant="success">Success</EngineTag>
+			<EngineTag variant="warning">Warning</EngineTag>
+			<EngineTag variant="danger">Danger</EngineTag>
+			<EngineTag variant="outline">Outline</EngineTag>
+		</div>
+
+		<h3>Sizes</h3>
+		<div class="row" style="align-items: center;">
+			<EngineTag size="sm">Small</EngineTag>
+			<EngineTag size="md">Medium</EngineTag>
+			<EngineTag size="lg">Large</EngineTag>
+		</div>
+
+		<h3>Pill + disabled</h3>
+		<div class="row">
+			<EngineTag pill variant="primary">Pill</EngineTag>
+			<EngineTag pill variant="success">Pill success</EngineTag>
+			<EngineTag disabled variant="danger">Disabled</EngineTag>
+		</div>
+
+		<h3>Icons (free — no wiring in EngineTag.svelte)</h3>
+		<div class="row">
+			<EngineTag variant="primary" iconLeft="<svg viewBox='0 0 24 24' fill='currentColor' width='12' height='12'><circle cx='12' cy='12' r='6'/></svg>">With dot</EngineTag>
+			<EngineTag variant="success" iconLeft="<svg viewBox='0 0 24 24' fill='currentColor' width='12' height='12'><path d='M9 12l2 2 4-4'/><circle cx='12' cy='12' r='10' fill='none' stroke='currentColor' stroke-width='2'/></svg>">Verified</EngineTag>
+			<EngineTag variant="outline">Label <svelte:fragment slot="icon-right">→</svelte:fragment></EngineTag>
+		</div>
+
+		<h3>Click effects (also free)</h3>
+		<div class="row">
+			<EngineTag clickEffect="pulse" variant="primary" style="cursor:pointer">Pulse</EngineTag>
+			<EngineTag clickEffect="bounce" variant="secondary" style="cursor:pointer">Bounce</EngineTag>
+			<EngineTag clickEffect="shake" variant="danger" style="cursor:pointer">Shake</EngineTag>
 		</div>
 	</section>
 </main>
