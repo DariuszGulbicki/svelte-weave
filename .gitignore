@@ -4,7 +4,6 @@ dist/
 build/
 
 # Lockfiles — contributors choose their own package manager
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
 bun.lockb
