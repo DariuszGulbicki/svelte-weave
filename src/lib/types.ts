@@ -415,6 +415,7 @@ export interface PaginationProps extends WeaveBaseProps {
 	perPage?: number;
 	siblings?: number;
 	showEdges?: boolean;
+	size?: Size;
 }
 
 export interface MenuProps extends WeaveBaseProps {

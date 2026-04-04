@@ -65,6 +65,13 @@
 		class={classes}
 		aria-disabled={disabled || loading}
 		use:clickEffectAction={clickEffect}
+		on:click
+		on:focus
+		on:blur
+		on:keydown
+		on:keyup
+		on:mouseenter
+		on:mouseleave
 		{...$$restProps}
 	>
 		{#if loading}
@@ -89,6 +96,13 @@
 		class={classes}
 		aria-busy={loading}
 		use:clickEffectAction={clickEffect}
+		on:click
+		on:focus
+		on:blur
+		on:keydown
+		on:keyup
+		on:mouseenter
+		on:mouseleave
 		{...$$restProps}
 	>
 		{#if loading}

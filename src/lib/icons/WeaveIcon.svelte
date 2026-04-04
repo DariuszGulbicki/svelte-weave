@@ -38,16 +38,18 @@
 	// ── Derived state ──────────────────────────────────────────────────────────
 	/** True when `icon` is a Svelte component constructor rather than a string. */
 	$: isComponent = typeof icon !== 'string';
+	$: iconComponent = icon as ComponentType<SvelteComponent>;
 
 	/**
 	 * Resolved SVG HTML for string-based icons.
 	 * - Strings starting with '<' are treated as inline SVG and rendered directly.
 	 * - Other strings are looked up via the resolver registry.
 	 */
+	$: iconStr = icon as string;
 	$: svgHtml = !isComponent
-		? ((icon as string).trim().startsWith('<')
-				? (icon as string)
-				: (resolveIcon(icon as string) ?? ''))
+		? (iconStr.trim().startsWith('<')
+				? iconStr
+				: (resolveIcon(iconStr) ?? ''))
 		: '';
 
 	/** Normalised size value as a CSS string (e.g. `"20px"`, `"1.5rem"`). */
@@ -70,7 +72,7 @@
 -->
 {#if isComponent}
 	<svelte:component
-		this={icon as ComponentType<SvelteComponent>}
+		this={iconComponent}
 		class={cn('sw-icon', className)}
 		width={sizeStr}
 		height={sizeStr}

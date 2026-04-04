@@ -1,6 +1,6 @@
 {
   "name": "svelte-weave",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "A minimal, highly customizable Svelte component library — zero CSS framework required, zero configuration needed to look good.",
   "keywords": [
     "svelte",
@@ -34,7 +34,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19.0"
   },
   "svelte": "./dist/index.js",
   "types": "./dist/index.d.ts",

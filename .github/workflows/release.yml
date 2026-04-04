@@ -1,0 +1,102 @@
+name: Release
+
+# Triggers automatically when package.json is updated on main/master.
+# Workflow: just bump the version in package.json, commit, push — done.
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'package.json'
+
+jobs:
+  release:
+    name: Build & publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # needed to push the git tag
+      id-token: write   # needed for npm provenance attestation
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history so we can push the tag back
+          fetch-depth: 0
+
+      - name: Read version from package.json
+        id: pkg
+        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+
+      # Skip the whole job if this version is already on npm
+      - name: Check if version already published
+        id: check
+        run: |
+          if npm view svelte-weave@${{ steps.pkg.outputs.version }} version 2>/dev/null; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.check.outputs.already_published == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        if: steps.check.outputs.already_published == 'false'
+        run: npm ci
+
+      - name: Type-check
+        if: steps.check.outputs.already_published == 'false'
+        run: npm run check
+
+      - name: Build package
+        if: steps.check.outputs.already_published == 'false'
+        run: npm run package
+
+      - name: Run tests
+        if: steps.check.outputs.already_published == 'false'
+        run: |
+          if npm run | grep -q "^\s*test\b"; then
+            npm test
+          else
+            echo "No test script found — skipping"
+          fi
+
+      # Derive dist-tag: 1.2.3-alpha.0 → alpha, 1.2.3-beta.1 → beta, 1.2.3 → latest
+      - name: Determine npm dist-tag
+        if: steps.check.outputs.already_published == 'false'
+        id: tag
+        run: |
+          VERSION="${{ steps.pkg.outputs.version }}"
+          if echo "$VERSION" | grep -qE '\-alpha'; then
+            echo "dist_tag=alpha" >> "$GITHUB_OUTPUT"
+          elif echo "$VERSION" | grep -qE '\-beta'; then
+            echo "dist_tag=beta" >> "$GITHUB_OUTPUT"
+          elif echo "$VERSION" | grep -qE '\-rc'; then
+            echo "dist_tag=rc" >> "$GITHUB_OUTPUT"
+          elif echo "$VERSION" | grep -qE '\-'; then
+            echo "dist_tag=next" >> "$GITHUB_OUTPUT"
+          else
+            echo "dist_tag=latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm
+        if: steps.check.outputs.already_published == 'false'
+        run: npm publish --access public --tag ${{ steps.tag.outputs.dist_tag }} --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # Create a git tag so the release is visible in GitHub
+      - name: Create git tag
+        if: steps.check.outputs.already_published == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "v${{ steps.pkg.outputs.version }}"
+          git push origin "v${{ steps.pkg.outputs.version }}"
