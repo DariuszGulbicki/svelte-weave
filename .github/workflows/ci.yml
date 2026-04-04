@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build:
-    name: Type-check, build & lint
+    name: Type-check, build & test
     runs-on: ubuntu-latest
 
     strategy:
