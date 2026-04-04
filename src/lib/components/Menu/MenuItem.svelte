@@ -22,7 +22,7 @@
 
 <li role="none" {style}>
 	{#if href}
-		<a class={classes} {href} role="menuitem" {...$$restProps}>
+		<a class={classes} {href} role="menuitem" on:click {...$$restProps}>
 			{#if $$slots.icon}<span class="sw-menu-item__icon"><slot name="icon" /></span>{/if}
 			<slot />
 		</a>

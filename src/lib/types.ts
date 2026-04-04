@@ -414,8 +414,7 @@ export interface PaginationProps extends WeaveBaseProps {
 	total: number;
 	perPage?: number;
 	siblings?: number;
-	showEdges?: boolean;
-}
+	showEdges?: boolean;	size?: 'sm' | 'md' | 'lg';}
 
 export interface MenuProps extends WeaveBaseProps {
 	open?: boolean;

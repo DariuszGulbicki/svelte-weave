@@ -10,6 +10,7 @@
 	export let perPage = 10;
 	export let siblings = 1;
 	export let showEdges = true;
+	export let size: NonNullable<PaginationProps['size']> = 'md';
 	export let style: string | undefined = undefined;
 
 	let className: string | undefined = undefined;
@@ -40,7 +41,7 @@
 		dispatch('change', page);
 	}
 
-	$: classes = cn('sw-pagination', className);
+	$: classes = cn('sw-pagination', `sw-pagination--${size}`, className);
 </script>
 
 <nav class={classes} {style} aria-label="Pagination" {...$$restProps}>
@@ -123,6 +124,10 @@
 	}
 	.sw-pagination__btn:disabled { opacity: 0.4; cursor: not-allowed; }
 	.sw-pagination__btn svg { width: 1rem; height: 1rem; }
+
+	/* Size variants */
+	.sw-pagination--sm { --sw-pagination-size: 1.625rem; font-size: 0.75rem; }
+	.sw-pagination--lg { --sw-pagination-size: 2.5rem; font-size: 1rem; }
 
 	.sw-pagination__ellipsis {
 		display: inline-flex;

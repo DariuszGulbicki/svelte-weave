@@ -40,6 +40,10 @@
 		iconLeft      && 'sw-input--has-icon-l',
 		iconRight     && 'sw-input--has-icon-r'
 	);
+
+	function handleInput(e: Event) {
+		value = (e.currentTarget as HTMLInputElement).value;
+	}
 </script>
 
 <div class={wrapClasses} {style}>
@@ -60,8 +64,10 @@
 		<input
 			class={fieldClasses}
 			id={inputId}
-			{type}
-			bind:value
+			type={type}
+			value={value}
+			on:input={handleInput}
+			on:change={handleInput}
 			{placeholder}
 			{disabled}
 			{required}
