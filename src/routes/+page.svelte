@@ -1,6 +1,12 @@
 <script lang="ts">
-	import { Button } from '$lib/index.js';
+	import { Button, WeaveThemeProvider, createTheme, themes } from '$lib/index.js';
 	import EngineTag from './EngineTag.svelte';
+
+	const violetTheme  = createTheme(themes.violet);
+	const roseTheme    = createTheme(themes.rose);
+	const emeraldTheme = createTheme(themes.emerald);
+	const oceanTheme   = createTheme(themes.ocean);
+	const customTheme  = createTheme({ ...themes.violet, radius: '0rem', radiusSm: '0rem', radiusLg: '0rem' });
 </script>
 
 <svelte:head>
@@ -108,6 +114,52 @@
 			<EngineTag clickEffect="bounce" variant="secondary" style="cursor:pointer">Bounce</EngineTag>
 			<EngineTag clickEffect="shake" variant="danger" style="cursor:pointer">Shake</EngineTag>
 		</div>
+	</section>
+
+	<!-- ─── Theming ───────────────────────────────────────────────────── -->
+	<section>
+		<h2>Theming — createTheme + WeaveThemeProvider</h2>
+
+		<h3>Built-in presets (local scope)</h3>
+		<div class="row" style="align-items: stretch; flex-wrap: wrap; gap: 1rem;">
+			<WeaveThemeProvider theme={violetTheme} style="padding: 1rem; border: 1px solid var(--sw-border); border-radius: var(--sw-radius); display: flex; flex-direction: column; gap: 0.5rem; min-width: 140px;">
+				<strong style="font-size: 0.75rem; color: var(--sw-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Violet</strong>
+				<Button variant="primary">Primary</Button>
+				<Button variant="secondary">Secondary</Button>
+				<Button variant="outline">Outline</Button>
+			</WeaveThemeProvider>
+
+			<WeaveThemeProvider theme={roseTheme} style="padding: 1rem; border: 1px solid var(--sw-border); border-radius: var(--sw-radius); display: flex; flex-direction: column; gap: 0.5rem; min-width: 140px;">
+				<strong style="font-size: 0.75rem; color: var(--sw-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Rose</strong>
+				<Button variant="primary">Primary</Button>
+				<Button variant="secondary">Secondary</Button>
+				<Button variant="danger">Danger</Button>
+			</WeaveThemeProvider>
+
+			<WeaveThemeProvider theme={emeraldTheme} style="padding: 1rem; border: 1px solid var(--sw-border); border-radius: var(--sw-radius); display: flex; flex-direction: column; gap: 0.5rem; min-width: 140px;">
+				<strong style="font-size: 0.75rem; color: var(--sw-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Emerald</strong>
+				<Button variant="primary">Primary</Button>
+				<Button variant="secondary">Secondary</Button>
+				<Button variant="success">Success</Button>
+			</WeaveThemeProvider>
+
+			<WeaveThemeProvider theme={oceanTheme} style="padding: 1rem; border: 1px solid var(--sw-border); border-radius: var(--sw-radius); display: flex; flex-direction: column; gap: 0.5rem; min-width: 140px;">
+				<strong style="font-size: 0.75rem; color: var(--sw-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Ocean</strong>
+				<Button variant="primary">Primary</Button>
+				<Button variant="secondary">Secondary</Button>
+				<Button variant="outline">Outline</Button>
+			</WeaveThemeProvider>
+		</div>
+
+		<h3>Extended preset (violet + sharp corners)</h3>
+		<WeaveThemeProvider theme={customTheme} style="display: inline-flex; gap: 0.5rem; padding: 1rem; border: 1px solid var(--sw-border); border-radius: 0;">
+			<Button variant="primary">Sharp</Button>
+			<Button variant="outline">Corners</Button>
+			<Button variant="secondary">Theme</Button>
+		</WeaveThemeProvider>
+
+		<h3>Global CSS output — inject via &lt;svelte:head&gt;</h3>
+		<pre style="font-size: 0.75rem; padding: 1rem; background: var(--sw-secondary); border-radius: var(--sw-radius); overflow-x: auto; white-space: pre-wrap;">{violetTheme.globalCSS}</pre>
 	</section>
 </main>
 

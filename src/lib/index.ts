@@ -41,7 +41,7 @@ export { Drawer }        from './components/Drawer/index.js';
 export { Popover }       from './components/Popover/index.js';
 
 // ─── Theme system ─────────────────────────────────────────────────────────────
-export { theme, resolvedTheme, themeScript, ThemeToggle } from './theme/index.js';
+export { theme, resolvedTheme, themeScript, ThemeToggle, WeaveThemeProvider, createTheme, themes } from './theme/index.js';
 
 // ─── Icon system ──────────────────────────────────────────────────────────
 export { WeaveIcon, registerIconResolver, unregisterIconResolver, clearIconResolvers, resolveIcon } from './icons/index.js';
@@ -75,7 +75,7 @@ export type {
 	// Overlays & Layout
 	ModalProps, DrawerProps, PopoverProps,
 	// Theme
-	Theme, ResolvedTheme, ThemeToggleProps,
+	Theme, ResolvedTheme, ThemeToggleProps, WeaveTheme, WeaveThemeResult,
 	// Button
 	ButtonProps,
 } from './types.js';

@@ -13,6 +13,9 @@ import type { WeaveInteractiveProps } from '$lib/engine/props.js';
 // Re-export engine types so consumers only need to import from 'svelte-weave'
 export type { WeaveComponentProps, WeaveDisplayProps, WeaveInteractiveProps, WithIcons, WithLoading, WithAnimations, WithLink } from '$lib/engine/props.js';
 
+// Re-export theme types
+export type { WeaveTheme, WeaveThemeResult } from '$lib/theme/types.js';
+
 /**
  * Component size variants.
  * Controls padding, font size, and icon scale.
