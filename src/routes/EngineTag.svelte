@@ -1,16 +1,13 @@
 <script lang="ts">
-	// EngineTag — demo component built with the svelte-weave engine.
-	// Shows the canonical "Path A" pattern from the template:
-	//   - look prop with resolveDefaultLook
-	//   - buildClass with look modifier
-	//   - weaveFeatures with look fallback animations
-	import type { WeaveDisplayProps } from '$lib/engine/props.js';
+	// EngineTag — demo component showing the canonical "Path A" engine pattern.
+	// Demonstrates the full look system: prop overrides, class merging, animations.
+	import type { WeaveDisplayProps, Size, Variant, WeaveFeaturesParams, WeaveRevealInput } from '$lib/types.js';
 	import { buildClass } from '$lib/engine/class.js';
+	import { cn } from '$lib/utils.js';
 	import { weaveFeatures } from '$lib/animations/actions.js';
 	import { resolveDefaultLook } from '$lib/engine/defaults.js';
-	import { resolveLook } from '$lib/engine/looks.js';
+	import { resolveLook, resolveLookProps } from '$lib/engine/looks.js';
 	import WeaveIcon from '$lib/icons/WeaveIcon.svelte';
-	import type { WeaveFeaturesParams } from '$lib/types.js';
 
 	type TagVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'outline';
 	type TagSize = 'sm' | 'md' | 'lg';
@@ -22,32 +19,45 @@
 		[key: string]: unknown;
 	};
 
-	export let variant: TagVariant = 'primary';
-	export let size: TagSize = 'md';
-	export let pill: boolean = false;
+	// Look-overridable props default to `undefined` — the look fills them in
+	export let variant: TagVariant | undefined = undefined;   // effective default: 'primary'
+	export let size: TagSize | undefined = undefined;         // effective default: 'md'
+	export let pill: boolean | undefined = undefined;         // effective default: false
 	export let disabled: boolean = false;
 	export let style: string | undefined = undefined;
 
-	// look — reads context → module default → undefined
-	export let look: $$Props['look'] = resolveDefaultLook('EngineTag');
-
-	// Icons
 	export let iconLeft: $$Props['iconLeft'] = undefined;
 	export let iconRight: $$Props['iconRight'] = undefined;
 
-	// Explicit animation props (override look defaults)
+	export let look: $$Props['look'] = resolveDefaultLook('EngineTag');
 	export let reveal: $$Props['reveal'] = undefined;
 	export let clickEffect: $$Props['clickEffect'] = undefined;
 
 	let className: string | undefined = undefined;
 	export { className as class };
 
-	$: classes = buildClass('sw-engine-tag', [variant, size, look && `look-${look}`], { pill, disabled }, className);
+	// ── Look resolution ────────────────────────────────────────────────────
+	$: lookDef   = resolveLook(look);
+	$: lookProps = resolveLookProps('EngineTag', look);
 
-	$: lookConfig = resolveLook(look);
+	// Effective values: explicit prop → look prop → component default
+	$: effectiveVariant = variant ?? lookProps.variant as TagVariant ?? 'primary';
+	$: effectiveSize    = size    ?? lookProps.size    as TagSize    ?? 'md';
+	$: effectivePill    = pill    ?? lookProps.pill    as boolean    ?? false;
+
+	$: classes = cn(
+		buildClass(
+			'sw-engine-tag',
+			[effectiveVariant, effectiveSize, look && `look-${look}`],
+			{ pill: effectivePill, disabled },
+		),
+		lookProps.class as string | undefined,
+		className,
+	);
+
 	$: features = {
-		reveal:      reveal      ?? lookConfig.reveal,
-		clickEffect: clickEffect ?? lookConfig.clickEffect,
+		reveal:      reveal      ?? lookProps.reveal      as WeaveRevealInput ?? lookDef.reveal,
+		clickEffect: clickEffect ?? lookProps.clickEffect as string           ?? lookDef.clickEffect,
 	} satisfies WeaveFeaturesParams;
 </script>
 
@@ -96,30 +106,12 @@
 	.sw-engine-tag--pill     { border-radius: var(--sw-radius-full); }
 	.sw-engine-tag--disabled { opacity: 0.5; pointer-events: none; }
 
-	/* ── Looks ────────────────────────────────────────────────────────────
-	 * Authors define what each look means for this specific component.
-	 * The class name is always .sw-{component}--look-{name}
+	/* ── Look CSS modifiers ───────────────────────────────────────────────
+	 * These classes are always generated — use them for pure-CSS looks.
+	 * Consumers can also define these in their own app.css instead.
+	 *
+	 * Note: looks with only prop overrides (no CSS) need no entry here.
+	 *       The .sw-engine-tag--look-{name} class is still on the element
+	 *       if you want to style it later.
 	 */
-
-	/* smooth: pill shape with subtle shadow */
-	.sw-engine-tag--look-smooth {
-		border-radius: var(--sw-radius-full);
-		box-shadow: var(--sw-shadow-sm);
-		letter-spacing: 0.01em;
-	}
-
-	/* sharp: no border-radius, uppercase */
-	.sw-engine-tag--look-sharp {
-		border-radius: 0;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-size: 0.7rem;
-	}
-
-	/* minimal: outline only, very light background */
-	.sw-engine-tag--look-minimal {
-		background: transparent;
-		border: 1px solid currentColor;
-		opacity: 0.85;
-	}
 </style>

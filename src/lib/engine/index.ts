@@ -15,8 +15,8 @@ export { buildClass } from './class.js';
 export { default as WeaveBase } from './WeaveBase.svelte';
 
 // ── Look registry ─────────────────────────────────────────────────────────────
-export { registerLook, resolveLook, defineLooksConfig, applyLooksConfig } from './looks.js';
-export type { LookConfig, LooksMap } from './looks.js';
+export { registerLook, resolveLook, resolveLookProps, defineLooksConfig, applyLooksConfig } from './looks.js';
+export type { LookDefinition, LookComponentOverrides, LooksConfig } from './looks.js';
 
 // ── Defaults system ───────────────────────────────────────────────────────────
 export { setWeaveDefaults, getWeaveDefaults, resolveDefaultLook, SW_DEFAULTS_CTX_KEY } from './defaults.js';

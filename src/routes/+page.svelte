@@ -6,19 +6,49 @@
 	import EngineTag from './EngineTag.svelte';
 
 	// ── Register looks once at app startup ──────────────────────────────
-	// In a real app this lives in a looks.config.ts file:
+	// In a real app this lives in a weave.config.ts file:
 	//
 	//   export const looksConfig = defineLooksConfig({
-	//     smooth: { clickEffect: 'ripple' },
-	//     sharp:  {},
-	//     minimal: { clickEffect: 'pulse' },
+	//     glass: {
+	//       clickEffect: 'ripple',
+	//       components: {
+	//         Button:    { variant: 'outline', class: 'backdrop-blur bg-white/10 border-white/20 text-white' },
+	//         EngineTag: { pill: true, class: 'bg-white/10 border border-white/20 text-slate-700' },
+	//       },
+	//     },
+	//     chunky: {
+	//       components: {
+	//         EngineTag: { size: 'lg', class: 'rounded-none font-bold uppercase tracking-widest', clickEffect: 'bounce' },
+	//       },
+	//     },
 	//   });
 	//   applyLooksConfig(looksConfig);  // called once in +layout.svelte
 	//
 	applyLooksConfig(defineLooksConfig({
-		smooth:  { clickEffect: 'ripple' },
-		sharp:   {},
-		minimal: { clickEffect: 'pulse' },
+		pill: {
+			// Global animation default — all components in this look get ripple
+			clickEffect: 'ripple',
+			components: {
+				EngineTag: { pill: true },
+			},
+		},
+		chunky: {
+			components: {
+				EngineTag: {
+					size: 'lg',
+					clickEffect: 'bounce',
+					class: 'rounded-none font-bold uppercase tracking-widest',
+				},
+			},
+		},
+		subtle: {
+			components: {
+				EngineTag: {
+					variant: 'outline',
+					class: 'opacity-70 italic',
+				},
+			},
+		},
 	}));
 
 	const violetTheme  = createTheme(themes.violet);
@@ -137,64 +167,69 @@
 
 	<!-- ─── Look system ──────────────────────────────────────────────── -->
 	<section>
-		<h2>Look system — look prop + WeaveDefaultsProvider</h2>
+		<h2>Look system — named appearances via look prop</h2>
 		<p class="hint">
-			Looks are named visual appearances (e.g. <code>smooth</code>, <code>sharp</code>)
-			registered once via <code>applyLooksConfig()</code>. Each component's own CSS defines
-			what the look means for that component.
+			A look is a named bundle of prop overrides registered in one config object.
+			No extra HTML, no extra CSS, no separate components — one look name changes
+			<code>variant</code>, <code>size</code>, <code>pill</code>, class strings, and animations simultaneously.
 		</p>
 
-		<h3>Per-instance look</h3>
+		<h3>No look (component defaults)</h3>
 		<div class="row">
-			<EngineTag>Default (no look)</EngineTag>
-			<EngineTag look="smooth" variant="primary">smooth</EngineTag>
-			<EngineTag look="smooth" variant="success">smooth success</EngineTag>
-			<EngineTag look="sharp" variant="warning">sharp</EngineTag>
-			<EngineTag look="sharp" variant="danger">sharp danger</EngineTag>
-			<EngineTag look="minimal" variant="primary">minimal</EngineTag>
+			<EngineTag>primary md</EngineTag>
+			<EngineTag variant="success">success</EngineTag>
+			<EngineTag variant="danger" size="sm">danger sm</EngineTag>
+			<EngineTag variant="outline" size="lg">outline lg</EngineTag>
 		</div>
 
-		<h3>look + click effect (registered in smooth/minimal)</h3>
-		<p class="hint">Click the tags — smooth gets ripple, minimal gets pulse, sharp has none.</p>
+		<h3>look="pill" — overrides pill:true + global clickEffect:ripple</h3>
+		<p class="hint">Click tags to see the ripple. Variant/size still respect explicit props.</p>
 		<div class="row">
-			<EngineTag look="smooth" variant="primary" style="cursor:pointer">smooth ripple</EngineTag>
-			<EngineTag look="minimal" variant="secondary" style="cursor:pointer">minimal pulse</EngineTag>
-			<EngineTag look="sharp" variant="danger" style="cursor:pointer">sharp (no effect)</EngineTag>
-			<!-- Explicit override wins over look config -->
-			<EngineTag look="smooth" clickEffect="shake" variant="outline" style="cursor:pointer">smooth but shake</EngineTag>
+			<EngineTag look="pill" style="cursor:pointer">default variant</EngineTag>
+			<EngineTag look="pill" variant="success" style="cursor:pointer">explicit success</EngineTag>
+			<EngineTag look="pill" variant="danger" size="sm" style="cursor:pointer">explicit danger sm</EngineTag>
+			<EngineTag look="pill" variant="outline" style="cursor:pointer">explicit outline</EngineTag>
+		</div>
+
+		<h3>look="chunky" — overrides size:lg + class (rounded-none, uppercase) + clickEffect:bounce</h3>
+		<p class="hint">Click tags. Variant still respects explicit props; size is locked to lg by the look.</p>
+		<div class="row">
+			<EngineTag look="chunky" style="cursor:pointer">default variant</EngineTag>
+			<EngineTag look="chunky" variant="success" style="cursor:pointer">success</EngineTag>
+			<EngineTag look="chunky" variant="danger" style="cursor:pointer">danger</EngineTag>
+			<!-- explicit size prop wins over the look's size override -->
+			<EngineTag look="chunky" size="sm" style="cursor:pointer">explicit sm</EngineTag>
+		</div>
+
+		<h3>look="subtle" — overrides variant:outline + class (opacity, italic)</h3>
+		<div class="row">
+			<EngineTag look="subtle">default</EngineTag>
+			<EngineTag look="subtle" variant="danger">explicit danger</EngineTag>
+			<EngineTag look="subtle" size="lg">lg</EngineTag>
 		</div>
 
 		<h3>Scoped default via WeaveDefaultsProvider</h3>
-		<p class="hint">All tags inside the provider inherit <code>look="smooth"</code> unless they set their own.</p>
-		<WeaveDefaultsProvider look="smooth">
+		<p class="hint">All tags inside inherit <code>look="chunky"</code> unless overridden explicitly.</p>
+		<WeaveDefaultsProvider look="chunky">
 			<div class="row">
-				<EngineTag variant="primary">inherits smooth</EngineTag>
-				<EngineTag variant="success">inherits smooth</EngineTag>
-				<EngineTag look="sharp" variant="danger">explicit sharp</EngineTag>
-				<EngineTag look={undefined} variant="outline">look cleared</EngineTag>
+				<EngineTag style="cursor:pointer">inherits chunky</EngineTag>
+				<EngineTag variant="success" style="cursor:pointer">success + chunky</EngineTag>
+				<EngineTag look="pill" style="cursor:pointer">explicit pill override</EngineTag>
+				<EngineTag look={undefined}>look cleared</EngineTag>
 			</div>
 		</WeaveDefaultsProvider>
 
-		<h3>Per-component scoped default</h3>
+		<h3>Per-component scoped default </h3>
 		<p class="hint">
-			Provider sets global look=smooth but overrides EngineTag specifically to sharp.
+			Provider sets global look=pill but overrides EngineTag specifically to chunky.
 		</p>
-		<WeaveDefaultsProvider look="smooth" components={{ EngineTag: { look: 'sharp' } }}>
+		<WeaveDefaultsProvider look="pill" components={{ EngineTag: { look: 'chunky' } }}>
 			<div class="row">
-				<!-- EngineTag sees sharp (component override wins) -->
-				<EngineTag variant="primary">EngineTag → sharp</EngineTag>
-				<EngineTag variant="success">EngineTag → sharp</EngineTag>
-				<!-- If Button supported looks it would get smooth (global default) -->
-				<EngineTag look="minimal" variant="secondary">explicit minimal</EngineTag>
+				<EngineTag style="cursor:pointer">EngineTag → chunky</EngineTag>
+				<EngineTag variant="danger" style="cursor:pointer">danger + chunky</EngineTag>
+				<EngineTag look="subtle">explicit subtle wins</EngineTag>
 			</div>
 		</WeaveDefaultsProvider>
-
-		<h3>setWeaveDefaults — module-level global default</h3>
-		<p class="hint">
-			Calling <code>setWeaveDefaults(&#123; look: 'smooth' &#125;)</code> at app startup makes every component
-			default to smooth unless overridden locally. Not demonstrated here to avoid
-			polluting the other sections above.
-		</p>
 	</section>
 
 	<!-- ─── Theming ───────────────────────────────────────────────────── -->

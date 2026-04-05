@@ -17,7 +17,7 @@ export type { WeaveComponentProps, WeaveDisplayProps, WeaveInteractiveProps, Wit
 export type { WeaveTheme, WeaveThemeResult } from '$lib/theme/types.js';
 
 // Re-export look + defaults types
-export type { LookConfig, LooksMap, WeaveDefaults } from '$lib/engine/index.js';
+export type { LookDefinition, LookComponentOverrides, LooksConfig, WeaveDefaults } from '$lib/engine/index.js';
 
 /**
  * Component size variants.

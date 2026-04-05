@@ -10,11 +10,22 @@
   6. Add --sw-mycomp-* vars to src/lib/styles/variables.css if needed
   7. Add a demo to src/routes/+page.svelte
 
-  KEY CONCEPT
+  KEY CONCEPT — LOOK SYSTEM
   ─────────────────────────────────────────────────────────────────────────
-  You OWN the root element. Add `use:weaveFeatures={features}` to it —
-  that's the only line you need for universal animation support (reveal + clickEffect).
-  Icons, loading, etc. are opt-in and wired manually only when your component needs them.
+  A "look" is a named bundle of prop overrides that consumers define in a
+  weave.config.ts file. Think "glass", "chunky", "minimal" — looks describe
+  the full visual character across your whole component set.
+
+  As a component author, you participate in the look system by:
+  1. Letting look-overridable props default to `undefined` (not a hardcoded value)
+  2. Computing the "effective" value with `??` chaining: explicit prop → look prop → component default
+  3. Merging the look's CSS class string via `cn()` before the consumer's `class`
+
+  This lets consumers write one config and get 10 different button appearances
+  without touching a single line of HTML or CSS themselves.
+
+  The CSS class modifier `.sw-{component}--look-{name}` is always generated —
+  so pure-CSS looks (no prop overrides) work too.
 
   ═══════════════════════════════════════════════════════════════════════════
   PATH A — DISPLAY COMPONENT (recommended for most components)
@@ -24,18 +35,22 @@
 -->
 <script lang="ts">
 	// TODO: replace 'Component' with 'MyComponent' and update the Props import
-	import type { WeaveDisplayProps, Size, Variant, WeaveFeaturesParams } from '$lib/types.js';
+	import type { WeaveDisplayProps, Size, Variant, WeaveFeaturesParams, WeaveRevealInput } from '$lib/types.js';
 	import { buildClass } from '$lib/engine/class.js';
+	import { cn } from '$lib/utils.js';
 	import { weaveFeatures } from '$lib/animations/actions.js';
 	import { resolveDefaultLook } from '$lib/engine/defaults.js';
-	import { resolveLook } from '$lib/engine/looks.js';
+	import { resolveLook, resolveLookProps } from '$lib/engine/looks.js';
 
 	// TODO: replace with your component's own Props interface from types.ts
 	type $$Props = WeaveDisplayProps & { [key: string]: unknown };
 
 	// ── Props ──────────────────────────────────────────────────────────────
-	export let variant: Variant = 'primary';
-	export let size: Size = 'md';
+	// Look-overridable props default to `undefined` so the look can fill them in.
+	// Non-overridable props (disabled, style) keep concrete defaults — no look
+	// would ever usefully change whether something is disabled.
+	export let variant: Variant | undefined = undefined;   // effective default: 'primary'
+	export let size: Size | undefined = undefined;         // effective default: 'md'
 	export let disabled = false;
 	export let style: string | undefined = undefined;
 
@@ -51,22 +66,32 @@
 	let className: string | undefined = undefined;
 	export { className as class };
 
+	// ── Look resolution ────────────────────────────────────────────────────
+	// lookDef  — global animation defaults for this look (clickEffect, reveal)
+	// lookProps — per-component prop overrides for 'Component' in this look
+	// TODO: replace 'Component' with your component name, e.g. resolveLookProps('Button', look)
+	$: lookDef   = resolveLook(look);
+	$: lookProps = resolveLookProps('Component', look);
+
+	// Effective values: explicit prop wins → look prop wins → component default
+	$: effectiveVariant = variant ?? lookProps.variant as Variant ?? 'primary';
+	$: effectiveSize    = size    ?? lookProps.size    as Size    ?? 'md';
+
 	// ── Class ──────────────────────────────────────────────────────────────
-	// look generates .sw-component--look-smooth etc. (CSS authored by you or the consumer)
+	// cn() merges: structural BEM classes, the look's class string, consumer's class.
+	// Order matters — consumer's className is always last so it wins over look classes.
 	// TODO: rename 'sw-component' to match your component, e.g. 'sw-badge'
-	$: classes = buildClass(
-		'sw-component',
-		[variant, size, look && `look-${look}`],
-		{ disabled },
-		className
+	$: classes = cn(
+		buildClass('sw-component', [effectiveVariant, effectiveSize, look && `look-${look}`], { disabled }),
+		lookProps.class as string | undefined,
+		className,
 	);
 
 	// ── Universal features (animations) ───────────────────────────────────
-	// look's clickEffect/reveal are used as fallbacks only — explicit props always win.
-	$: lookConfig = resolveLook(look);
+	// Priority: explicit prop → look component override → look global default
 	$: features = {
-		reveal:      reveal      ?? lookConfig.reveal,
-		clickEffect: clickEffect ?? lookConfig.clickEffect,
+		reveal:      reveal      ?? lookProps.reveal      as WeaveRevealInput ?? lookDef.reveal,
+		clickEffect: clickEffect ?? lookProps.clickEffect as string           ?? lookDef.clickEffect,
 	} satisfies WeaveFeaturesParams;
 </script>
 
@@ -87,18 +112,20 @@
   Wire icons/loading manually as shown. Delete PATH A above when using this path.
 
   <script lang="ts">
-    import type { WeaveInteractiveProps, Size, Variant, WeaveFeaturesParams } from '$lib/types.js';
+    import type { WeaveInteractiveProps, Size, Variant, WeaveFeaturesParams, WeaveRevealInput } from '$lib/types.js';
     import { buildClass } from '$lib/engine/class.js';
+    import { cn } from '$lib/utils.js';
     import WeaveIcon from '$lib/icons/WeaveIcon.svelte';
     import Spinner from '$lib/components/Spinner/Spinner.svelte';
     import { weaveFeatures } from '$lib/animations/actions.js';
     import { resolveDefaultLook } from '$lib/engine/defaults.js';
-    import { resolveLook } from '$lib/engine/looks.js';
+    import { resolveLook, resolveLookProps } from '$lib/engine/looks.js';
 
     type $$Props = WeaveInteractiveProps & { [key: string]: unknown };
 
-    export let variant: Variant = 'primary';
-    export let size: Size = 'md';
+    // Look-overridable props default to undefined
+    export let variant: Variant | undefined = undefined;   // effective default: 'primary'
+    export let size: Size | undefined = undefined;         // effective default: 'md'
     export let disabled = false;
     export let loading = false;
     export let href: $$Props['href'] = undefined;
@@ -113,12 +140,21 @@
     let className: string | undefined = undefined;
     export { className as class };
 
-    $: classes = buildClass('sw-component', [variant, size, look && `look-${look}`], { disabled, loading }, className);
+    $: lookDef   = resolveLook(look);
+    $: lookProps = resolveLookProps('Component', look);  // TODO: rename 'Component'
+
+    $: effectiveVariant = variant ?? lookProps.variant as Variant ?? 'primary';
+    $: effectiveSize    = size    ?? lookProps.size    as Size    ?? 'md';
+
+    $: classes = cn(
+      buildClass('sw-component', [effectiveVariant, effectiveSize, look && `look-${look}`], { disabled, loading }),
+      lookProps.class as string | undefined,
+      className,
+    );
     $: tag = href ? 'a' : 'button';
-    $: lookConfig = resolveLook(look);
     $: features = {
-      reveal:      reveal      ?? lookConfig.reveal,
-      clickEffect: clickEffect ?? lookConfig.clickEffect,
+      reveal:      reveal      ?? lookProps.reveal      as WeaveRevealInput ?? lookDef.reveal,
+      clickEffect: clickEffect ?? lookProps.clickEffect as string           ?? lookDef.clickEffect,
     } satisfies WeaveFeaturesParams;
   </script>
 
@@ -157,6 +193,18 @@
 	 * Use CSS custom properties (--sw-*) for ALL values — never hardcode colors/sizes.
 	 * Scoped CSS works normally here since the root element is owned by this component.
 	 * TODO: rename .sw-component to match your component, e.g. .sw-badge
+	 *
+	 * ── Look CSS modifiers ──
+	 * Consumers can theme a look purely via CSS as well as (or instead of) prop overrides.
+	 * The class is always .sw-{component}--look-{name}  e.g. .sw-badge--look-glass
+	 * Add these in the consuming app's CSS, or in this <style> block as built-in looks.
+	 *
+	 * Example:
+	 * .sw-component--look-glass {
+	 *   backdrop-filter: blur(12px);
+	 *   background: oklch(1 0 0 / 0.1);
+	 *   border: 1px solid oklch(1 0 0 / 0.2);
+	 * }
 	 */
 	.sw-component {
 		/* TODO: core structural styles */
