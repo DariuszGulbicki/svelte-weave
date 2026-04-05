@@ -27,6 +27,8 @@
 	import type { WeaveDisplayProps, Size, Variant, WeaveFeaturesParams } from '$lib/types.js';
 	import { buildClass } from '$lib/engine/class.js';
 	import { weaveFeatures } from '$lib/animations/actions.js';
+	import { resolveDefaultLook } from '$lib/engine/defaults.js';
+	import { resolveLook } from '$lib/engine/looks.js';
 
 	// TODO: replace with your component's own Props interface from types.ts
 	type $$Props = WeaveDisplayProps & { [key: string]: unknown };
@@ -37,6 +39,10 @@
 	export let disabled = false;
 	export let style: string | undefined = undefined;
 
+	// look: resolves from context → module default → undefined (see engine/defaults.ts)
+	// TODO: replace 'Component' with your component name, e.g. resolveDefaultLook('Button')
+	export let look: $$Props['look'] = resolveDefaultLook('Component');
+
 	// Universal animation props — always present via WeaveComponentProps
 	export let reveal: $$Props['reveal'] = undefined;
 	export let clickEffect: $$Props['clickEffect'] = undefined;
@@ -46,18 +52,22 @@
 	export { className as class };
 
 	// ── Class ──────────────────────────────────────────────────────────────
-	// buildClass(base, [modifiers], { booleanFlags }, consumerClass)
+	// look generates .sw-component--look-smooth etc. (CSS authored by you or the consumer)
 	// TODO: rename 'sw-component' to match your component, e.g. 'sw-badge'
 	$: classes = buildClass(
 		'sw-component',
-		[variant, size],
+		[variant, size, look && `look-${look}`],
 		{ disabled },
 		className
 	);
 
 	// ── Universal features (animations) ───────────────────────────────────
-	// One reactive object — weaveFeatures wires reveal + clickEffect automatically.
-	$: features = { reveal, clickEffect } satisfies WeaveFeaturesParams;
+	// look's clickEffect/reveal are used as fallbacks only — explicit props always win.
+	$: lookConfig = resolveLook(look);
+	$: features = {
+		reveal:      reveal      ?? lookConfig.reveal,
+		clickEffect: clickEffect ?? lookConfig.clickEffect,
+	} satisfies WeaveFeaturesParams;
 </script>
 
 <!--
@@ -82,6 +92,8 @@
     import WeaveIcon from '$lib/icons/WeaveIcon.svelte';
     import Spinner from '$lib/components/Spinner/Spinner.svelte';
     import { weaveFeatures } from '$lib/animations/actions.js';
+    import { resolveDefaultLook } from '$lib/engine/defaults.js';
+    import { resolveLook } from '$lib/engine/looks.js';
 
     type $$Props = WeaveInteractiveProps & { [key: string]: unknown };
 
@@ -94,15 +106,20 @@
     export let rel: $$Props['rel'] = undefined;
     export let iconLeft: $$Props['iconLeft'] = undefined;
     export let iconRight: $$Props['iconRight'] = undefined;
+    export let look: $$Props['look'] = resolveDefaultLook('Component');
     export let reveal: $$Props['reveal'] = undefined;
     export let clickEffect: $$Props['clickEffect'] = undefined;
     export let style: string | undefined = undefined;
     let className: string | undefined = undefined;
     export { className as class };
 
-    $: classes = buildClass('sw-component', [variant, size], { disabled, loading }, className);
+    $: classes = buildClass('sw-component', [variant, size, look && `look-${look}`], { disabled, loading }, className);
     $: tag = href ? 'a' : 'button';
-    $: features = { reveal, clickEffect } satisfies WeaveFeaturesParams;
+    $: lookConfig = resolveLook(look);
+    $: features = {
+      reveal:      reveal      ?? lookConfig.reveal,
+      clickEffect: clickEffect ?? lookConfig.clickEffect,
+    } satisfies WeaveFeaturesParams;
   </script>
 
   <svelte:element

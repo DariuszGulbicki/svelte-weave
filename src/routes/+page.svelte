@@ -1,6 +1,25 @@
 <script lang="ts">
-	import { Button, WeaveThemeProvider, createTheme, themes } from '$lib/index.js';
+	import {
+		Button, WeaveThemeProvider, createTheme, themes,
+		applyLooksConfig, defineLooksConfig, setWeaveDefaults, WeaveDefaultsProvider,
+	} from '$lib/index.js';
 	import EngineTag from './EngineTag.svelte';
+
+	// ── Register looks once at app startup ──────────────────────────────
+	// In a real app this lives in a looks.config.ts file:
+	//
+	//   export const looksConfig = defineLooksConfig({
+	//     smooth: { clickEffect: 'ripple' },
+	//     sharp:  {},
+	//     minimal: { clickEffect: 'pulse' },
+	//   });
+	//   applyLooksConfig(looksConfig);  // called once in +layout.svelte
+	//
+	applyLooksConfig(defineLooksConfig({
+		smooth:  { clickEffect: 'ripple' },
+		sharp:   {},
+		minimal: { clickEffect: 'pulse' },
+	}));
 
 	const violetTheme  = createTheme(themes.violet);
 	const roseTheme    = createTheme(themes.rose);
@@ -73,8 +92,8 @@
 	<section>
 		<h2>Engine demo — EngineTag</h2>
 		<p class="hint">
-			Built in ~35 lines using <code>WeaveBase</code> + <code>buildClass()</code>.
-			Icons, click animations, and $$restProps forwarding are wired automatically.
+			Built with <code>weaveFeatures</code> + <code>buildClass()</code> + <code>look</code>.
+			Fully migrated to Path A — no WeaveBase wrapper needed.
 		</p>
 
 		<h3>Variants</h3>
@@ -114,6 +133,68 @@
 			<EngineTag clickEffect="bounce" variant="secondary" style="cursor:pointer">Bounce</EngineTag>
 			<EngineTag clickEffect="shake" variant="danger" style="cursor:pointer">Shake</EngineTag>
 		</div>
+	</section>
+
+	<!-- ─── Look system ──────────────────────────────────────────────── -->
+	<section>
+		<h2>Look system — look prop + WeaveDefaultsProvider</h2>
+		<p class="hint">
+			Looks are named visual appearances (e.g. <code>smooth</code>, <code>sharp</code>)
+			registered once via <code>applyLooksConfig()</code>. Each component's own CSS defines
+			what the look means for that component.
+		</p>
+
+		<h3>Per-instance look</h3>
+		<div class="row">
+			<EngineTag>Default (no look)</EngineTag>
+			<EngineTag look="smooth" variant="primary">smooth</EngineTag>
+			<EngineTag look="smooth" variant="success">smooth success</EngineTag>
+			<EngineTag look="sharp" variant="warning">sharp</EngineTag>
+			<EngineTag look="sharp" variant="danger">sharp danger</EngineTag>
+			<EngineTag look="minimal" variant="primary">minimal</EngineTag>
+		</div>
+
+		<h3>look + click effect (registered in smooth/minimal)</h3>
+		<p class="hint">Click the tags — smooth gets ripple, minimal gets pulse, sharp has none.</p>
+		<div class="row">
+			<EngineTag look="smooth" variant="primary" style="cursor:pointer">smooth ripple</EngineTag>
+			<EngineTag look="minimal" variant="secondary" style="cursor:pointer">minimal pulse</EngineTag>
+			<EngineTag look="sharp" variant="danger" style="cursor:pointer">sharp (no effect)</EngineTag>
+			<!-- Explicit override wins over look config -->
+			<EngineTag look="smooth" clickEffect="shake" variant="outline" style="cursor:pointer">smooth but shake</EngineTag>
+		</div>
+
+		<h3>Scoped default via WeaveDefaultsProvider</h3>
+		<p class="hint">All tags inside the provider inherit <code>look="smooth"</code> unless they set their own.</p>
+		<WeaveDefaultsProvider look="smooth">
+			<div class="row">
+				<EngineTag variant="primary">inherits smooth</EngineTag>
+				<EngineTag variant="success">inherits smooth</EngineTag>
+				<EngineTag look="sharp" variant="danger">explicit sharp</EngineTag>
+				<EngineTag look={undefined} variant="outline">look cleared</EngineTag>
+			</div>
+		</WeaveDefaultsProvider>
+
+		<h3>Per-component scoped default</h3>
+		<p class="hint">
+			Provider sets global look=smooth but overrides EngineTag specifically to sharp.
+		</p>
+		<WeaveDefaultsProvider look="smooth" components={{ EngineTag: { look: 'sharp' } }}>
+			<div class="row">
+				<!-- EngineTag sees sharp (component override wins) -->
+				<EngineTag variant="primary">EngineTag → sharp</EngineTag>
+				<EngineTag variant="success">EngineTag → sharp</EngineTag>
+				<!-- If Button supported looks it would get smooth (global default) -->
+				<EngineTag look="minimal" variant="secondary">explicit minimal</EngineTag>
+			</div>
+		</WeaveDefaultsProvider>
+
+		<h3>setWeaveDefaults — module-level global default</h3>
+		<p class="hint">
+			Calling <code>setWeaveDefaults(&#123; look: 'smooth' &#125;)</code> at app startup makes every component
+			default to smooth unless overridden locally. Not demonstrated here to avoid
+			polluting the other sections above.
+		</p>
 	</section>
 
 	<!-- ─── Theming ───────────────────────────────────────────────────── -->

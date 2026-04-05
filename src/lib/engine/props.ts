@@ -33,6 +33,16 @@ export type { WeaveBaseProps };
  * Wire them with one line: `<div use:weaveFeatures={features}>`
  */
 export interface WeaveComponentProps extends WeaveBaseProps {
+	/**
+	 * Named visual style for the component.
+	 * Look names are shared globally; each component defines what the look
+	 * means in its own CSS: `.sw-button--look-smooth { border-radius: 9999px; }`
+	 *
+	 * Register look animation defaults with `registerLook` / `applyLooksConfig`.
+	 * Set a global default with `setWeaveDefaults({ look: 'smooth' })` or
+	 * scope it with `<WeaveDefaultsProvider look="smooth">`.
+	 */
+	look?: string;
 	/** Scroll-in animation. Pass `true` for default fade, a preset name (`'slideUp'`), or full `RevealOptions`. */
 	reveal?: WeaveRevealInput;
 	/** Click animation preset. Built-ins: `pulse`, `bounce`, `shake`, `ripple`. */

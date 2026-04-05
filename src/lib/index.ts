@@ -52,6 +52,12 @@ export { reveal, clickEffect, weaveFeatures, registerRevealPreset, registerClick
 // ─── Component engine ─────────────────────────────────────────────────────────
 // Utilities and base types for building custom components on top of svelte-weave
 export { buildClass, WeaveBase } from './engine/index.js';
+// Look registry
+export { registerLook, resolveLook, defineLooksConfig, applyLooksConfig } from './engine/index.js';
+// Defaults system
+export { setWeaveDefaults, getWeaveDefaults, resolveDefaultLook } from './engine/index.js';
+// Defaults provider component
+export { WeaveDefaultsProvider } from './components/WeaveDefaultsProvider/index.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 export type {
@@ -59,6 +65,8 @@ export type {
 	WeaveRevealInput, WeaveFeaturesParams,
 	// Engine mix-ins (for building custom components)
 	WeaveComponentProps, WeaveDisplayProps, WeaveInteractiveProps, WithIcons, WithLoading, WithAnimations, WithLink,
+	// Look system
+	LookConfig, LooksMap, WeaveDefaults,
 	// Foundations
 	DividerProps, BadgeProps, AvatarProps, SpinnerProps, ProgressProps,
 	HeadingProps, TextProps, LinkProps,
